@@ -3,363 +3,1001 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rehaan's-Portfolio</title>
-    <link rel="stylesheet" href="main.css">
-    <link rel="icon" href="images/Logov1.png" type="image/x-icon">
+    <title>Rehaan Mohiuddin Mohammed | Software Engineer & Systems Developer</title>
+    <meta name="description" content="Portfolio of Rehaan Mohiuddin Mohammed — Software Engineering student at Sunway University & Lancaster University (UK). Specializing in WebAssembly, Systems Programming, Computer Vision, and Full-Stack Development.">
+    <meta name="author" content="Rehaan Mohiuddin Mohammed">
+    <meta name="keywords" content="Rehaan Mohiuddin Mohammed, Software Engineer, WebAssembly, PyTodo, Scala, Sunway University, Lancaster University, Computer Vision, Portfolio">
 
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ignrean.github.io/">
+    <meta property="og:title" content="Rehaan Mohiuddin Mohammed | Software Engineer">
+    <meta property="og:description" content="Software Engineering Undergraduate (Dual Degree: Sunway & Lancaster University). Explorer of WebAssembly, Systems Architecture, and Computer Vision.">
+    <meta property="og:image" content="images/profile.jpeg">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Rehaan Mohiuddin Mohammed | Software Engineer">
+    <meta name="twitter:description" content="Software Engineering Undergraduate (Dual Degree: Sunway & Lancaster University). WebAssembly, Systems Architecture, and Computer Vision.">
+    <meta name="twitter:image" content="images/profile.jpeg">
+
+    <!-- Local Fonts Preload (Supreme & Switzer) -->
+    <link rel="preload" href="fonts/Supreme-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!-- Google Fonts (JetBrains Mono for Code/Terminal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Favicon -->
+    <link rel="icon" href="images/Logov1.png" type="image/png">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="main.css">
+
+    <!-- Immediate Theme Application (FOUC Prevention) -->
+    <script>
+        (function() {
+            try {
+                const saved = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <noscript>
+        <style>
+            .fade-in { opacity: 1 !important; transform: none !important; }
+        </style>
+    </noscript>
 </head>
 <body>
-    <!-- Animated Background -->
-    <div class="animated-bg">
-        <div class="bg-gradient-orb orb-1"></div>
-        <div class="bg-gradient-orb orb-2"></div>
-        <div class="bg-gradient-orb orb-3"></div>
-    </div>
-    <div class="grid-pattern"></div>
+    <!-- Accessibility Skip Link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Scroll Progress -->
-    <div class="scroll-progress" id="scrollProgress"></div>
+    <!-- Scroll Progress Indicator -->
+    <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
 
-    <!-- Command Palette -->
-    <div class="command-palette" id="commandPalette">
-        <input type="text" class="command-search" placeholder="Type a command or search..." id="commandInput">
-        <div class="command-list" id="commandList">
-            <div class="command-item" data-action="home">
-                <span>🏠</span>
-                <span>Go to Home</span>
+    <!-- Command Palette (⌘K / Ctrl+K) Modal -->
+    <div class="command-palette-backdrop" id="commandPaletteBackdrop">
+        <div class="command-palette" id="commandPalette" role="dialog" aria-modal="true" aria-labelledby="commandInputLabel">
+            <div class="command-search-wrapper">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <label for="commandInput" id="commandInputLabel" class="sr-only">Type a command or search sections</label>
+                <input type="text" class="command-search" placeholder="Type to search projects, skills, education, or actions..." id="commandInput" autocomplete="off" spellcheck="false">
+                <kbd class="kbd-shortcut">ESC</kbd>
             </div>
-            <div class="command-item" data-action="skills">
-                <span>⚡</span>
-                <span>View Skills</span>
+            <div class="command-results" id="commandResults" role="listbox">
+                <!-- Dynamically populated via Script.js -->
             </div>
-            <div class="command-item" data-action="projects">
-                <span>🚀</span>
-                <span>See Projects</span>
-            </div>
-            <div class="command-item" data-action="contact">
-                <span>📧</span>
-                <span>Contact Me</span>
-            </div>
-            <div class="command-item" data-action="theme">
-                <span>🌙</span>
-                <span>Toggle Theme</span>
+            <div class="command-footer">
+                <span class="command-hint"><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+                <span class="command-hint"><kbd>↵</kbd> Select</span>
+                <span class="command-hint"><kbd>esc</kbd> Close</span>
             </div>
         </div>
     </div>
 
-    <!-- Navigation -->
-    <nav>
-        <div class="nav-container">
-            <a href="#home" class="nav-link active">Home</a>
-            <a href="#skills" class="nav-link">Skills</a>
-            <a href="#projects" class="nav-link">Projects</a>
-            <a href="#contact" class="nav-link">Contact</a>
-            <button class="theme-toggle" id="themeToggle">🌙</button>
-            <div class="cmd-trigger" id="cmdTrigger">⌘K</div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <div class="profile-container">
-                <img src="images/profile.jpeg" alt="Profile" class="profile-image">
-            </div>
-            <div class="hero-greeting">Hello, I'm</div>
-            <h1 class="hero-name">Rehaan Mohiuddin Mohammed</h1>
-            <div class="hero-titles">
-                <span class="typing-text" id="typingText">Software Developer</span>
-                <span class="cursor"></span>
-            </div>
-            <p class="hero-description">
-                Passionate about building creative and functional digital solutions. I aspire to become a professional Software Engineer or Game Developer, solving problems and continuously learning new technologies.
-            </p>
-            <a href="#projects" class="hero-view">
-                <span>View My Work</span>
-                <span>→</span>
+    <!-- Floating Frosted Glass Header & Navigation -->
+    <header class="site-header">
+        <nav class="nav-glass-container" aria-label="Main Navigation">
+            <a href="#home" class="nav-brand" aria-label="Rehaan Mohiuddin Mohammed Home">
+                <img src="images/Logov1.png" alt="" class="nav-logo" width="32" height="32">
+                <span class="brand-text">Rehaan<span class="accent-dot">.</span></span>
             </a>
-        </div>
-    </section>
 
-    <!-- Skills Section -->
-    <section id="skills">
-        <h2 class="section-title fade-in">Skills & Expertise</h2>
-        <div class="skills-grid">
-            <div class="skill-card fade-in">
-                <h3>Frontend Development</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">HTML5 & CSS3</span>
-                        <span class="skill-level">Advanced</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.9; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">JavaScript</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.75; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">React</span>
-                        <span class="skill-level">Learning</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.5; --delay: 0.3s;"></div>
-                    </div>
-                </div>
+            <div class="nav-desktop-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#education" class="nav-link">Education</a>
+                <a href="#skills" class="nav-link">Skills</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#certifications" class="nav-link">Certifications</a>
+                <a href="#contact" class="nav-link">Contact</a>
             </div>
 
-            <div class="skill-card fade-in">
-                <h3>Backend & Database</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">Python</span>
-                        <span class="skill-level">Advanced</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.85; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">MySQL</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.7; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">Node.js</span>
-                        <span class="skill-level">Learning</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.4; --delay: 0.3s;"></div>
-                    </div>
-                </div>
+            <div class="nav-actions">
+                <a href="Rehaan_Mohammed_SWE_Resume.pdf" class="btn-resume-nav" target="_blank" rel="noopener noreferrer" title="View or Download Resume">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>Resume</span>
+                </a>
+
+                <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Toggle theme">
+                    <span class="theme-icon-sun" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    </span>
+                    <span class="theme-icon-moon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </span>
+                </button>
+
+                <button class="cmd-trigger-btn" id="cmdTrigger" aria-label="Open command palette" title="Press ⌘K or Ctrl+K">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span class="cmd-shortcut">⌘K</span>
+                </button>
+
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle mobile menu" aria-expanded="false">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
             </div>
+        </nav>
 
-            <div class="skill-card fade-in">
-                <h3>Programming Languages</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">Java</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.75; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">C++</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.65; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">C#</span>
-                        <span class="skill-level">Learning</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.45; --delay: 0.3s;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="skill-card fade-in">
-                <h3>Game Development</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">Unity</span>
-                        <span class="skill-level">Learning</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.5; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">Game Design</span>
-                        <span class="skill-level">Beginner</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.35; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">2D/3D Graphics</span>
-                        <span class="skill-level">Beginner</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.3; --delay: 0.3s;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="skill-card fade-in">
-                <h3>Tools & Technologies</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">Git & GitHub</span>
-                        <span class="skill-level">Advanced</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.85; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">VS Code</span>
-                        <span class="skill-level">Advanced</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.9; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">Docker</span>
-                        <span class="skill-level">Learning</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.4; --delay: 0.3s;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="skill-card fade-in">
-                <h3>Soft Skills</h3>
-                <div class="skill-list">
-                    <div class="skill-item">
-                        <span class="skill-name">Problem Solving</span>
-                        <span class="skill-level">Advanced</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.9; --delay: 0.1s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">Team Collaboration</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.75; --delay: 0.2s;"></div>
-                    </div>
-                    <div class="skill-item">
-                        <span class="skill-name">Communication</span>
-                        <span class="skill-level">Intermediate</span>
-                    </div>
-                    <div class="skill-progress">
-                        <div class="skill-progress-fill" style="--width: 0.7; --delay: 0.3s;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects">
-        <h2 class="section-title fade-in">Featured Projects</h2>
-        <div class="projects-container fade-in">
-            <div class="projects-carousel" id="projectsCarousel">
-                <div class="project-card">
-                    <h3 class="project-title">Portfolio Website</h3>
-                    <p class="project-description">
-                        A responsive personal portfolio website built with modern HTML, CSS, and JavaScript. Features smooth animations, dark mode toggle, and a command palette navigation system.
-                    </p>
-                    <a href="https://github.com/ignRean/Portfolio-website" class="project-link" target="_blank">
-                        <span>View Project</span>
-                        <span>↗</span>
-                    </a>
-                </div>
-
-                <div class="project-card">
-                    <h3 class="project-title">Inventory Management System</h3>
-                    <p class="project-description">
-                      A comprehensive Inventory Management System built entirely with python. It is a Solution for handeling Products, suppliers and orders.
-                    </p>
-                    <a href="https://github.com/Musteab/Inventory-management" class="project-link" target="_blank">
-                        <span>View Project</span>
-                        <span>↗</span>
-                    </a>
-                </div>
-
-                <div class="project-card">
-                    <h3 class="project-title">Mental Health Website</h3>
-                    <p class="project-description">
-                        A demo Mental Health webssite to showcase our skills in HTML, CSS, and JavaScript. It includes a user-friendly interface with resources and articles on mental health topics.
-                    </p>
-                    <a href="https://github.com/Musteab/Webfinalassignment" class="project-link" target="_blank">
-                        <span>View Project</span>
-                        <span>↗</span>
-                    </a>
-                </div>
-
-                <div class="project-card">
-                    <h3 class="project-title">A Cool Pokemon game</h3>
-                    <p class="project-description">
-                        A fun and simple Pokemom game built entirely out of Java for Pokemon lovers
-                    </p>
-                    <a href="https://github.com/69sxjid/OOP-Project" class="project-link" target="_blank">
-                        <span>View Project</span>
-                        <span>↗</span>
+        <!-- Mobile Drawer Navigation -->
+        <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+            <div class="mobile-drawer-content">
+                <a href="#home" class="mobile-link">Home</a>
+                <a href="#education" class="mobile-link">Education & Honors</a>
+                <a href="#skills" class="mobile-link">Skills & Stack</a>
+                <a href="#projects" class="mobile-link">Featured Projects</a>
+                <a href="#certifications" class="mobile-link">Certifications</a>
+                <a href="#contact" class="mobile-link">Contact</a>
+                <div class="mobile-drawer-footer">
+                    <a href="Rehaan_Mohammed_SWE_Resume.pdf" class="btn-primary btn-full" target="_blank" rel="noopener noreferrer">
+                        Download Resume (PDF)
                     </a>
                 </div>
             </div>
         </div>
-    </section>
+    </header>
 
-    <!-- Contact Section -->
-    <section id="contact">
-        <div class="contact-container">
-            <h2 class="section-title fade-in">Let's Connect</h2>
-            <p class="hero-description fade-in">
-                I'm always open to discussing new opportunities, interesting projects, or just having a chat about technology and development.
-            </p>
-            
-            <form class="contact-form fade-in" id="contactForm">
-                <div class="form-group">
-                    <label for="name" class="form-label">Name</label>
-                    <input type="text" id="name" name="name" class="form-input" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" id="email" name="email" class="form-input" required>
-                </div>
-                
-                <div class="form-group">
-                    <label for="message" class="form-label">Message</label>
-                    <textarea id="message" name="message" class="form-textarea" required></textarea>
-                </div>
-                
-                <button type="submit" class="submit-button">Send Message</button>
-            </form>
+    <!-- Main Content Landmark -->
+    <main id="main-content">
+        <!-- Hero Section with Bento Recruiter Cards & Mini-Terminal -->
+        <section id="home" class="hero-section">
+            <div class="hero-bento-grid">
+                <!-- Hero Primary Card -->
+                <div class="glass-card hero-intro-card fade-in">
+                    <div class="profile-header">
+                        <div class="avatar-wrapper">
+                            <img src="images/profile.jpeg" alt="Rehaan Mohiuddin Mohammed profile photo" class="hero-avatar">
+                            <div class="status-indicator" title="Available for SWE Internships" aria-label="Available for Internships"></div>
+                        </div>
+                        <div class="profile-meta">
+                            <div class="status-badge">
+                                <span class="pulse-dot"></span>
+                                Available for 2026/2027 SWE Internships
+                            </div>
+                            <h1 class="hero-title">Rehaan Mohiuddin Mohammed</h1>
+                            <div class="dynamic-roles-wrapper">
+                                <span class="role-prefix">I build </span>
+                                <span class="typing-role" id="typingText">WebAssembly & Systems Applications</span>
+                                <span class="cursor-caret" aria-hidden="true"></span>
+                            </div>
+                        </div>
+                    </div>
 
-            <div class="social-links fade-in">
-                <a href="https://www.instagram.com/rean__06/" class="social-link" title="Instagram" target="_blank">
-                    <span style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                      <img src="images/Instagram_icon.png" alt="" height="30px" style="display: block; margin: 0 auto;">
-                    </span>
-                </a>
-                <a href="https://github.com/ignRean" class="social-link" title="GitHub" target="_blank">
-                    <span style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                      <img src="images/Github_Icon.png" alt="" height="30px" style="display: block; margin: 0 auto;">
-                    </span>
-                </a>
-                <a href="https://www.linkedin.com/in/mohd-rehaan-a8b16533a/" class="social-link" title="LinkedIn" target="_blank">
-                   <span style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                      <img src="images/Linkedin_Icon.png" alt="" height="50px" style="display: block; margin: 0 auto;">
-                    </span>
-                </a>
-                <a href="https://x.com/Rean__06" class="social-link" title="X.com" target="_blank">
-                     <span style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                      <img src="images/X_icon.svg.png" alt="" height="29px" style="display: block; margin: 0 auto;">
-                    </span>
+                    <p class="hero-bio">
+                        Software Engineering undergraduate at <strong>Sunway University</strong> and <strong>Lancaster University (UK)</strong> with a <strong>3.64 / 4.00 CGPA</strong> and <strong>4x Dean's List</strong> honours. Specialized in client-side WebAssembly compilation, functional & OOP architectures (Scala 3), real-time computer vision pipelines, and low-latency systems optimization.
+                    </p>
+
+                    <!-- Key Recruiter Badges -->
+                    <div class="hero-badges-row">
+                        <div class="hero-pill">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                            <span>Sunway & Lancaster Dual Degree</span>
+                        </div>
+                        <div class="hero-pill highlight">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                            <span>4-Semester Dean's List (3.64 CGPA)</span>
+                        </div>
+                        <div class="hero-pill">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <span>Selangor, Malaysia</span>
+                        </div>
+                    </div>
+
+                    <!-- Call To Action Buttons -->
+                    <div class="hero-cta-group">
+                        <a href="Rehaan_Mohammed_SWE_Resume.pdf" class="btn-primary" target="_blank" rel="noopener noreferrer">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download Resume (PDF)</span>
+                        </a>
+
+                        <a href="#projects" class="btn-secondary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            <span>Explore Projects</span>
+                        </a>
+
+                        <button class="btn-glass" id="copyEmailBtn" aria-label="Copy email address to clipboard">
+                            <svg class="copy-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <svg class="check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span class="btn-copy-text">Copy Email</span>
+                        </button>
+                    </div>
+
+                    <!-- Verified Recruiter Links -->
+                    <div class="hero-socials">
+                        <a href="https://github.com/ignRean" class="social-chip" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
+                            </svg>
+                            <span>github.com/ignRean</span>
+                        </a>
+
+                        <a href="https://www.linkedin.com/in/mohd-rehaan-a8b16533a/" class="social-chip" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Profile">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.54a1.63 1.63 0 1 0 1.63 1.63 1.63 1.63 0 0 0-1.63-1.63z"></path>
+                            </svg>
+                            <span>LinkedIn</span>
+                        </a>
+
+                        <a href="mailto:rehaanmohiuddinmohammed@gmail.com" class="social-chip" aria-label="Email Rehaan">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            <span>rehaanmohiuddinmohammed@gmail.com</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Interactive Mini-Terminal Widget Card -->
+                <div class="glass-card terminal-card fade-in">
+                    <div class="terminal-titlebar">
+                        <div class="terminal-dots">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                        </div>
+                        <div class="terminal-title">rehaan@portfolio: ~ (bash / wasm)</div>
+                        <div class="terminal-badge">LIVE CLI</div>
+                    </div>
+
+                    <!-- Quick Command Chips for Quick Action -->
+                    <div class="terminal-quick-chips">
+                        <button class="term-chip" data-cmd="help">help</button>
+                        <button class="term-chip" data-cmd="projects">projects</button>
+                        <button class="term-chip" data-cmd="skills">skills</button>
+                        <button class="term-cmd-highlight" data-cmd="resume">cat resume</button>
+                        <button class="term-chip" data-cmd="whoami">whoami</button>
+                        <button class="term-chip" data-cmd="clear">clear</button>
+                    </div>
+
+                    <div class="terminal-screen" id="terminalOutput" tabindex="0" role="region" aria-label="Interactive Terminal Output">
+                        <div class="term-line welcome-text">
+                            Welcome to Rehaan's Interactive Portfolio CLI v2.4<br>
+                            Type <span class="term-highlight">'help'</span> or click the buttons above to interact.
+                        </div>
+                        <div class="term-line"><span class="term-prompt">rehaan@sunway:~$</span> <span class="term-cmd">whoami</span></div>
+                        <div class="term-line term-response">Rehaan Mohiuddin Mohammed — Software Engineer (Dual Degree @ Sunway & Lancaster, CGPA 3.64, 4x Dean's List). Creator of PyTodo WebAssembly terminal & Bantuan Scala cash-aid system.</div>
+                    </div>
+
+                    <form class="terminal-input-row" id="terminalForm">
+                        <span class="term-prompt" aria-hidden="true">rehaan@sunway:~$</span>
+                        <input type="text" class="terminal-input" id="terminalInput" placeholder="run command (e.g. 'projects', 'resume', 'skills')..." autocomplete="off" spellcheck="false" aria-label="Terminal command input">
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education & Academic Honors Section -->
+        <section id="education" class="section-container">
+            <div class="section-header fade-in">
+                <h2 class="section-title">Education & Academic Distinction</h2>
+                <p class="section-subtitle">Dual degree software engineering training benchmarked against UK & Malaysian higher education standards.</p>
+            </div>
+
+            <div class="education-grid">
+                <!-- Dual Degree Showcase Card -->
+                <div class="glass-card degree-card fade-in">
+                    <div class="degree-card-header">
+                        <div class="degree-headings">
+                            <div class="university-names">Sunway University & Lancaster University (UK)</div>
+                            <h3 class="degree-title">Bachelor of Software Engineering (Hons.)</h3>
+                            <div class="degree-sub">Dual Degree Programme &bull; Bandar Sunway, Malaysia</div>
+                        </div>
+                        <div class="degree-grade-badge">
+                            <span class="cgpa-number">3.64</span>
+                            <span class="cgpa-max">/ 4.00 CGPA</span>
+                        </div>
+                    </div>
+
+                    <div class="degree-meta-row">
+                        <div class="meta-item">
+                            <span class="meta-label">Expected Graduation:</span>
+                            <span class="meta-value">August 2027</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Academic Distinction:</span>
+                            <span class="meta-value text-accent font-semibold">Dean's List Award (4 Semesters)</span>
+                        </div>
+                    </div>
+
+                    <div class="coursework-box">
+                        <h4 class="coursework-title">Key Rigorous Coursework:</h4>
+                        <div class="coursework-tags">
+                            <span class="tag">Data Structures & Algorithms</span>
+                            <span class="tag">Object-Oriented Programming</span>
+                            <span class="tag">Database Management Systems</span>
+                            <span class="tag">Software Testing & QA</span>
+                            <span class="tag">Software Requirements Engineering</span>
+                            <span class="tag">Web & Mobile Development</span>
+                            <span class="tag">Computer Organisation</span>
+                            <span class="tag">Operating System Fundamentals</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic Honors & Dean's List Grid -->
+                <div class="honors-subgrid">
+                    <div class="glass-card honor-card fade-in">
+                        <div class="honor-badge-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="7"></circle>
+                                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                            </svg>
+                        </div>
+                        <div class="honor-content">
+                            <h4 class="honor-title">Dean's List Award — Sunway University</h4>
+                            <p class="honor-semesters">Conferred across 4 Semesters for Top 10% Academic Distinction:</p>
+                            <ul class="honor-list">
+                                <li><strong>Semester 1 (Sep 2024):</strong> 3.75 GPA &bull; Programming Principles (A+), Computer Org (A+)</li>
+                                <li><strong>Semester 3 (Apr 2025):</strong> 3.81 GPA &bull; Web Fundamentals (A+), Databases (A)</li>
+                                <li><strong>Semester 5 (Feb 2026):</strong> 3.75 GPA &bull; Software Engineering (A+), Critical Thinking (A+)</li>
+                                <li><strong>Semester 6 (Apr 2026):</strong> Consistent high honors continuation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glass-card honor-card fade-in">
+                        <div class="honor-badge-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="honor-content">
+                            <h4 class="honor-title">CBSE Senior School Certificate Distinction (2024)</h4>
+                            <p class="honor-desc">High academic achievement in Mathematics, Physical Sciences & Computer Science:</p>
+                            <div class="cbse-scores">
+                                <span class="score-pill">Computer Science: <strong>95/100 (A1)</strong></span>
+                                <span class="score-pill">English Core: <strong>95/100 (A1)</strong></span>
+                                <span class="score-pill">Physics: <strong>89/100 (A1)</strong></span>
+                                <span class="score-pill">Mathematics: <strong>82/100 (A2)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Skills Matrix Section -->
+        <section id="skills" class="section-container">
+            <div class="section-header fade-in">
+                <h2 class="section-title">Skills & Engineering Stack</h2>
+                <p class="section-subtitle">Real-world technologies applied in production systems, compilers, distributed servers, and automated test harnesses.</p>
+            </div>
+
+            <div class="skills-glass-grid">
+                <!-- Languages Card -->
+                <div class="glass-card skill-group-card fade-in" data-category="languages">
+                    <div class="skill-group-header">
+                        <div class="skill-group-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                        </div>
+                        <h3 class="group-title">Programming Languages</h3>
+                    </div>
+                    <div class="skill-chips-cloud">
+                        <div class="skill-chip active" data-highlight="python">
+                            <span class="chip-name">Python</span>
+                            <span class="chip-badge">Advanced</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="java">
+                            <span class="chip-name">Java 21</span>
+                            <span class="chip-badge">JVM Tuning</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="scala">
+                            <span class="chip-name">Scala 3</span>
+                            <span class="chip-badge">Functional/OOP</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="javascript">
+                            <span class="chip-name">JavaScript (ES6+)</span>
+                            <span class="chip-badge">Modern DOM</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="sql">
+                            <span class="chip-name">SQL</span>
+                            <span class="chip-badge">Postgres / SQLite</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">C#</span>
+                            <span class="chip-badge">Core</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">HTML5 / CSS3</span>
+                            <span class="chip-badge">Modern Standards</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Bash</span>
+                            <span class="chip-badge">Automation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frameworks & Systems -->
+                <div class="glass-card skill-group-card fade-in" data-category="frameworks">
+                    <div class="skill-group-header">
+                        <div class="skill-group-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        </div>
+                        <h3 class="group-title">WebAssembly, Systems & AI</h3>
+                    </div>
+                    <div class="skill-chips-cloud">
+                        <div class="skill-chip highlight" data-highlight="wasm">
+                            <span class="chip-name">WebAssembly (Pyodide)</span>
+                            <span class="chip-badge">Client-Side CLI</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="xterm">
+                            <span class="chip-name">xterm.js</span>
+                            <span class="chip-badge">ANSI Streams</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="cv">
+                            <span class="chip-name">OpenCV</span>
+                            <span class="chip-badge">Computer Vision</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="cv">
+                            <span class="chip-name">Google MediaPipe</span>
+                            <span class="chip-badge">HandLandmarker</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="scala">
+                            <span class="chip-name">ScalaFX 23</span>
+                            <span class="chip-badge">Desktop UI</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Service Workers (PWA)</span>
+                            <span class="chip-badge">Offline-First</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">React</span>
+                            <span class="chip-badge">Frontend</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Node.js</span>
+                            <span class="chip-badge">Runtime</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Systems, DevOps & Infrastructure -->
+                <div class="glass-card skill-group-card fade-in" data-category="systems">
+                    <div class="skill-group-header">
+                        <div class="skill-group-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                        </div>
+                        <h3 class="group-title">Systems, Databases & Tools</h3>
+                    </div>
+                    <div class="skill-chips-cloud">
+                        <div class="skill-chip" data-highlight="linux">
+                            <span class="chip-name">Linux / Unix</span>
+                            <span class="chip-badge">CLI / Shell</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Git & GitHub</span>
+                            <span class="chip-badge">VCS</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="jvm">
+                            <span class="chip-name">JVM G1GC Tuning</span>
+                            <span class="chip-badge">Memory/Latency</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="mesh">
+                            <span class="chip-name">Tailscale (WireGuard)</span>
+                            <span class="chip-badge">Mesh VPN</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">PostgreSQL</span>
+                            <span class="chip-badge">RDBMS</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">SQLite</span>
+                            <span class="chip-badge">Client Storage</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">sbt & Maven</span>
+                            <span class="chip-badge">Build Systems</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Engineering Practices -->
+                <div class="glass-card skill-group-card fade-in" data-category="practices">
+                    <div class="skill-group-header">
+                        <div class="skill-group-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <h3 class="group-title">Core Disciplines</h3>
+                    </div>
+                    <div class="skill-chips-cloud">
+                        <div class="skill-chip highlight">
+                            <span class="chip-name">Test-Driven Dev (TDD)</span>
+                            <span class="chip-badge">Unit Testing</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="scala">
+                            <span class="chip-name">ScalaTest Suite</span>
+                            <span class="chip-badge">100% Pass Rate</span>
+                        </div>
+                        <div class="skill-chip" data-highlight="rdbms">
+                            <span class="chip-name">Query Plan Optimization</span>
+                            <span class="chip-badge">Index Cost</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Algebraic Data Types</span>
+                            <span class="chip-badge">Type Safety</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">Generic Repository Pattern</span>
+                            <span class="chip-badge">Architecture</span>
+                        </div>
+                        <div class="skill-chip">
+                            <span class="chip-name">RESTful APIs</span>
+                            <span class="chip-badge">Design</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Engineering Projects (Filterable Bento Grid) -->
+        <section id="projects" class="section-container">
+            <div class="section-header fade-in">
+                <h2 class="section-title">Featured Software Engineering Projects</h2>
+                <p class="section-subtitle">Real systems, compilers, automated test harnesses, and computer vision algorithms.</p>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="projects-filter-bar fade-in" role="tablist" aria-label="Project domain filters">
+                <button class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All Projects</button>
+                <button class="filter-tab" data-filter="wasm" role="tab" aria-selected="false">WebAssembly & PWA</button>
+                <button class="filter-tab" data-filter="systems" role="tab" aria-selected="false">Systems & Architecture</button>
+                <button class="filter-tab" data-filter="cv-ai" role="tab" aria-selected="false">Computer Vision & AI</button>
+                <button class="filter-tab" data-filter="research" role="tab" aria-selected="false">Research & Infrastructure</button>
+            </div>
+
+            <!-- Bento Grid of Real Projects -->
+            <div class="bento-projects-grid">
+                <!-- Project 1: PyTodo (Featured Hero Bento Card) -->
+                <article class="glass-card project-bento-card bento-span-2 fade-in" data-category="wasm" data-project="pytodo">
+                    <div class="project-header">
+                        <div class="project-badge-row">
+                            <span class="project-type-tag">WebAssembly &bull; PWA</span>
+                            <span class="status-live-tag">
+                                <span class="live-dot"></span> Live in Production
+                            </span>
+                        </div>
+                        <div class="project-action-buttons">
+                            <a href="https://pytodo.netlify.app" class="btn-action-icon" target="_blank" rel="noopener noreferrer" title="View Live App">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                <span>Live Demo</span>
+                            </a>
+                            <a href="https://github.com/ignRean/CLI-TODO-LIST-PYTHON" class="btn-action-icon" target="_blank" rel="noopener noreferrer" title="View GitHub Source">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                                <span>GitHub</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <h3 class="project-title">PyTodo: In-Browser WebAssembly Terminal & Progressive Web App</h3>
+                    <p class="project-summary">
+                        Engineered an ephemeral task management system deployed as an installable PWA (<a href="https://pytodo.netlify.app" target="_blank" rel="noopener noreferrer">pytodo.netlify.app</a>). Compiles a full Python CLI into client-side WebAssembly via <strong>Pyodide</strong>, achieving zero backend compute cost.
+                    </p>
+
+                    <!-- Key Engineering Metrics -->
+                    <div class="project-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-stat">100%</span>
+                            <span class="metric-desc">Client-Side Wasm Execution</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">&lt; 16ms</span>
+                            <span class="metric-desc">ANSI Stream Terminal Latency</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">Offline</span>
+                            <span class="metric-desc">Service Worker & SQLite Cache</span>
+                        </div>
+                    </div>
+
+                    <ul class="project-bullets">
+                        <li>Integrated <strong>xterm.js</strong> with an event-driven ANSI stream pipeline and keyboard event loop, sustaining sub-16ms interactive rendering and sub-second cold-start initialization.</li>
+                        <li>Implemented offline-first Service Worker caching and local SQLite state persistence with natural-language deadline parsing and automated midnight task lifecycle expiration.</li>
+                    </ul>
+
+                    <div class="project-tech-stack">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">WebAssembly (Pyodide)</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">xterm.js</span>
+                        <span class="tech-tag">Service Workers</span>
+                        <span class="tech-tag">SQLite</span>
+                        <span class="tech-tag">PWA</span>
+                        <span class="tech-tag">Netlify</span>
+                    </div>
+                </article>
+
+                <!-- Project 2: Bantuan (Scala 3 Cash-Aid Distribution System) -->
+                <article class="glass-card project-bento-card fade-in" data-category="systems" data-project="bantuan">
+                    <div class="project-header">
+                        <div class="project-badge-row">
+                            <span class="project-type-tag">Scala 3 &bull; Desktop Systems</span>
+                        </div>
+                        <div class="project-action-buttons">
+                            <a href="https://github.com/sunwaydcis/final-project-ignRean" class="btn-action-icon" target="_blank" rel="noopener noreferrer" title="View GitHub Source">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                                <span>GitHub</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <h3 class="project-title">Bantuan: Cash-Aid Distribution System</h3>
+                    <p class="project-summary">
+                        Architected an enterprise cash-aid distribution platform in Scala 3 leveraging algebraic data types (sealed traits, pattern matching) and a generic <code>Repository[T, ID]</code> abstraction managing rural and urban citizen cohorts.
+                    </p>
+
+                    <div class="project-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-stat">18 Tests</span>
+                            <span class="metric-desc">100% ScalaTest Assertion Pass</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">0 Anomalies</span>
+                            <span class="metric-desc">Duplicate Payout Validation</span>
+                        </div>
+                    </div>
+
+                    <ul class="project-bullets">
+                        <li>Developed a multi-factor vulnerability scoring engine (0–100 index) paired with duplicate payout validation, eliminating 100% of duplicate disbursement anomalies.</li>
+                        <li>Authored an automated test harness of 18 ScalaTest unit specifications verifying financial invariants and non-cash voucher lifecycle workflows.</li>
+                    </ul>
+
+                    <div class="project-tech-stack">
+                        <span class="tech-tag">Scala 3.3.3</span>
+                        <span class="tech-tag">ScalaFX 23</span>
+                        <span class="tech-tag">Java 21</span>
+                        <span class="tech-tag">sbt</span>
+                        <span class="tech-tag">ScalaTest</span>
+                        <span class="tech-tag">FP / OOP</span>
+                    </div>
+                </article>
+
+                <!-- Project 3: H.A.N.D. (Computer Vision) -->
+                <article class="glass-card project-bento-card fade-in" data-category="cv-ai" data-project="hand">
+                    <div class="project-header">
+                        <div class="project-badge-row">
+                            <span class="project-type-tag">Computer Vision &bull; AI</span>
+                        </div>
+                        <div class="project-action-buttons">
+                            <a href="https://github.com/ignRean/H.O.M-hand_operated_mouse" class="btn-action-icon" target="_blank" rel="noopener noreferrer" title="View GitHub Source">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                                <span>GitHub</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <h3 class="project-title">H.A.N.D. — Hand Actuated Navigation Device</h3>
+                    <p class="project-summary">
+                        Touchless human-computer interface tracking 21 3D hand landmarks in real-time at 30+ FPS using Google MediaPipe HandLandmarker and OpenCV to translate gestures into native OS pointer operations.
+                    </p>
+
+                    <div class="project-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-stat">65%</span>
+                            <span class="metric-desc">Jitter Reduction via EMA</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">30+ FPS</span>
+                            <span class="metric-desc">Real-time Gesture Tracking</span>
+                        </div>
+                    </div>
+
+                    <ul class="project-bullets">
+                        <li>Formulated an adaptive Exponential Moving Average (EMA) mathematical filter (α = 0.35) and boundary-mapping algorithm, reducing cursor jitter by 65%.</li>
+                        <li>Constructed gesture state machine supporting single/right clicks, sub-400ms double-clicks, and drag-and-drop with boundary failsafes.</li>
+                    </ul>
+
+                    <div class="project-tech-stack">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">OpenCV</span>
+                        <span class="tech-tag">MediaPipe</span>
+                        <span class="tech-tag">Tkinter</span>
+                        <span class="tech-tag">DirectShow API</span>
+                    </div>
+                </article>
+
+                <!-- Project 4: Self-Hosted Infrastructure & JVM GC Tuning -->
+                <article class="glass-card project-bento-card fade-in" data-category="research" data-project="infra">
+                    <div class="project-header">
+                        <div class="project-badge-row">
+                            <span class="project-type-tag">Systems &bull; Infrastructure</span>
+                        </div>
+                    </div>
+
+                    <h3 class="project-title">Self-Hosted Infrastructure & Game Server Administration</h3>
+                    <p class="project-summary">
+                        Configured and maintained a dedicated multi-client game server supporting concurrent sessions for 15+ active users over a private, encrypted Tailscale WireGuard mesh VPN, preventing public internet attack surface exposure.
+                    </p>
+
+                    <div class="project-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-stat">-45%</span>
+                            <span class="metric-desc">G1GC Pause Time Spikes</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">99.5%+</span>
+                            <span class="metric-desc">Operational Uptime</span>
+                        </div>
+                    </div>
+
+                    <ul class="project-bullets">
+                        <li>Profiled runtime memory allocation and tuned Java 21 JVM parameters using specialized G1GC garbage collection flags, cutting latency spikes and pause times by 45% under peak multi-user load.</li>
+                        <li>Automated recovery scripts and systematic log diagnostics maintaining 99.5%+ server stability.</li>
+                    </ul>
+
+                    <div class="project-tech-stack">
+                        <span class="tech-tag">Java 21</span>
+                        <span class="tech-tag">JVM G1GC</span>
+                        <span class="tech-tag">Tailscale WireGuard</span>
+                        <span class="tech-tag">Linux</span>
+                        <span class="tech-tag">Bash</span>
+                    </div>
+                </article>
+
+                <!-- Project 5: RDBMS Query Optimization Research -->
+                <article class="glass-card project-bento-card fade-in" data-category="research" data-project="rdbms">
+                    <div class="project-header">
+                        <div class="project-badge-row">
+                            <span class="project-type-tag">Research &bull; Database Systems</span>
+                        </div>
+                    </div>
+
+                    <h3 class="project-title">Relational Database Query Optimization Research</h3>
+                    <p class="project-summary">
+                        Co-authored a research paper analyzing query optimization strategies across Relational Database Management Systems in accordance with IEEE formatting standards.
+                    </p>
+
+                    <div class="project-metrics-grid">
+                        <div class="metric-box">
+                            <span class="metric-stat">IEEE</span>
+                            <span class="metric-desc">Standard Format</span>
+                        </div>
+                        <div class="metric-box">
+                            <span class="metric-stat">B-Tree vs Hash</span>
+                            <span class="metric-desc">Index Cost Evaluation</span>
+                        </div>
+                    </div>
+
+                    <ul class="project-bullets">
+                        <li>Evaluated indexing tradeoffs, B-Tree vs. Hash indexes, join algorithms, and execution plan cost analysis across complex query topologies.</li>
+                    </ul>
+
+                    <div class="project-tech-stack">
+                        <span class="tech-tag">RDBMS</span>
+                        <span class="tech-tag">PostgreSQL</span>
+                        <span class="tech-tag">SQL</span>
+                        <span class="tech-tag">Execution Plans</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Certifications & Credentials Section -->
+        <section id="certifications" class="section-container">
+            <div class="section-header fade-in">
+                <h2 class="section-title">Certifications & Honors</h2>
+                <p class="section-subtitle">Verified professional credentials and continuous technical growth.</p>
+            </div>
+
+            <div class="certifications-grid">
+                <!-- Cert 1: Huawei HCIA-AI -->
+                <div class="glass-card cert-card fade-in">
+                    <div class="cert-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-issuer">Huawei ICT Academy</div>
+                        <h3 class="cert-title">HCIA-AI V4.0 Certification</h3>
+                        <p class="cert-desc">Comprehensive curriculum & examination covering Deep Learning architectures, Machine Learning algorithms, and Computer Vision pipelines.</p>
+                        <div class="cert-meta">
+                            <span class="cert-date">Issued: September 2026</span>
+                            <span class="cert-code">ID: ICT20260925012831</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 2: AWS Agentic AI -->
+                <div class="glass-card cert-card fade-in">
+                    <div class="cert-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 8 8 12 12 16 16 12 12 8"></polygon></svg>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-issuer">AWS Student Builder Group</div>
+                        <h3 class="cert-title">Agentic AI: Ground Zero to Kiro (AWS)</h3>
+                        <p class="cert-desc">2-day intensive engineering on autonomous Agentic AI workflows, tool integration, and cloud developer IDE environments.</p>
+                        <div class="cert-meta">
+                            <span class="cert-date">Issued: June 2026</span>
+                            <span class="cert-status">Verified Certificate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 3: Sunway Talent Bootcamp -->
+                <div class="glass-card cert-card fade-in">
+                    <div class="cert-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-issuer">Sunway University & Industry Partners</div>
+                        <h3 class="cert-title">Future-Enabled Talent Bootcamp: Campus to Career</h3>
+                        <p class="cert-desc">Workforce transition bootcamp focused on agile software engineering delivery, problem solving, and corporate communication.</p>
+                        <div class="cert-meta">
+                            <span class="cert-date">Awarded: June 20, 2026</span>
+                            <span class="cert-status">Distinction</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cert 4: Community Leadership -->
+                <div class="glass-card cert-card fade-in">
+                    <div class="cert-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
+                    <div class="cert-content">
+                        <div class="cert-issuer">Social Responsibility Initiative</div>
+                        <h3 class="cert-title">Community Hall Restoration Leadership</h3>
+                        <p class="cert-desc">Co-led volunteer fundraising and logistics coordination for the Community Hall Restoration Project at Block 4, Desa Mentari.</p>
+                        <div class="cert-meta">
+                            <span class="cert-date">Conducted: November 2025</span>
+                            <span class="cert-status">Community Service</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recruiter Contact Hub -->
+        <section id="contact" class="section-container">
+            <div class="contact-glass-wrapper fade-in">
+                <div class="section-header">
+                    <h2 class="section-title">Initiate a Conversation</h2>
+                    <p class="section-subtitle">Open to Software Engineering Internship opportunities for 2026/2027 and exciting technical discussions.</p>
+                </div>
+
+                <div class="contact-channels-grid">
+                    <div class="contact-info-card glass-card">
+                        <h3 class="channel-heading">Direct Contact Information</h3>
+                        <div class="channel-item">
+                            <div class="channel-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            </div>
+                            <div class="channel-details">
+                                <span class="channel-label">Primary Email:</span>
+                                <a href="mailto:rehaanmohiuddinmohammed@gmail.com" class="channel-link">rehaanmohiuddinmohammed@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <div class="channel-item">
+                            <div class="channel-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                            </div>
+                            <div class="channel-details">
+                                <span class="channel-label">Phone / WhatsApp:</span>
+                                <a href="tel:+60177070448" class="channel-link">+60 17-707 0448</a>
+                            </div>
+                        </div>
+
+                        <div class="channel-item">
+                            <div class="channel-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            </div>
+                            <div class="channel-details">
+                                <span class="channel-label">Location:</span>
+                                <span class="channel-text">Bandar Sunway, Selangor, Malaysia</span>
+                            </div>
+                        </div>
+
+                        <div class="social-icon-row">
+                            <a href="https://github.com/ignRean" class="social-circle" target="_blank" rel="noopener noreferrer" title="GitHub">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                            </a>
+                            <a href="https://www.linkedin.com/in/mohd-rehaan-a8b16533a/" class="social-circle" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.79v8.37H6.46v-8.37M7.86 6.54a1.63 1.63 0 1 0 1.63 1.63 1.63 1.63 0 0 0-1.63-1.63z"></path></svg>
+                            </a>
+                            <a href="https://x.com/Rean__06" class="social-circle" target="_blank" rel="noopener noreferrer" title="X (Twitter)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+                            </a>
+                            <a href="https://www.instagram.com/rean__06/" class="social-circle" target="_blank" rel="noopener noreferrer" title="Instagram">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Direct Message Form -->
+                    <form class="contact-form glass-card" id="contactForm">
+                        <h3 class="channel-heading">Send a Quick Message</h3>
+                        <div class="form-group">
+                            <label for="contactName" class="form-label">Your Name</label>
+                            <input type="text" id="contactName" name="name" class="form-input" placeholder="e.g. Sarah Jenkins (Engineering Recruiter)" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactEmail" class="form-label">Email Address</label>
+                            <input type="email" id="contactEmail" name="email" class="form-input" placeholder="recruiter@company.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactMessage" class="form-label">Message / Inquiry</label>
+                            <textarea id="contactMessage" name="message" class="form-textarea" rows="4" placeholder="Hello Rehaan, we came across your PyTodo and Scala work..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary btn-full" id="contactSubmitBtn">
+                            <span>Send Email Message</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <span class="footer-copy">&copy; 2026 Rehaan Mohiuddin Mohammed. All rights reserved.</span>
+                <span class="footer-tech">Crafted with semantic HTML5, modern solid-surface CSS, and vanilla JS.</span>
+            </div>
+            <div class="footer-right">
+                <a href="#home" class="back-to-top" aria-label="Back to top">
+                    <span>Back to top</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"></polyline></svg>
                 </a>
             </div>
         </div>
-    </section>
-    <footer class="footer">
-        <div class="footer-content">
-            <p>&copy; 2025 Rehaan Mohiuddin Mohammed. All rights reserved.</p>
-            <p>Built using HTML, CSS, and JavaScript.</p>
-        </div>
+    </footer>
 
-    
-   </main>
-   <script src="Script.js"></script>
+    <!-- JavaScript Bundle -->
+    <script src="Script.js"></script>
 </body>
 </html>
