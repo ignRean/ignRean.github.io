@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ignrean.github.io
 
-## Getting Started
+My portfolio: [ignrean.github.io](https://ignrean.github.io)
 
-First, run the development server:
+The site is one big sheet of dotted paper, like a drafting table. You start in the middle, and hand-drawn arrows slide the view to each section: About me, Projects, Experience & Accolades, Skills and Contact. Headings write themselves stroke by stroke like a marker, photos sit in polaroids, and the resume is a printed page tucked behind my photo.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## How it's built
+
+- [Next.js](https://nextjs.org) 16 (App Router), exported as a static site
+- [Tailwind CSS](https://tailwindcss.com) 4 and plain CSS for the paper, arrows and polaroids
+- [Motion](https://motion.dev) for the polaroids, the resume page and fade-ins
+- Fonts: [Sharpie](https://www.fontshare.com/fonts/sharpie) for headings and [Comico](https://www.fontshare.com/fonts/comico) for everything else, from Fontshare
+
+The handwriting effect (`lib/writer.ts`) works with any text: each word is drawn to a canvas, thinned to a 1px skeleton, traced into pen strokes, and then revealed by "drawing" those strokes with a fat marker tip used as a mask.
+
+```
+app/            layout (fonts, metadata) and the page
+components/
+  board/        the paper, camera, navigation and sheet state
+  ink/          handwriting, word-by-word ink, hand-drawn arrows
+  paper/        polaroids, the tucked resume, sketches
+  sheets/       the six sections
+content/site.ts everything the site says
+lib/            sheet layout and the handwriting engine
+public/         photos, project screenshots, resume PDF, icons
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To change any text, edit `content/site.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Running it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev       # http://localhost:3000
+npm run build     # static site in out/
+```
 
-## Learn More
+Arrow keys, Escape and swipes move around the board. Each section also has its own link, for example `/#projects`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `out/` to GitHub Pages. In the repository settings, Pages needs its source set to "GitHub Actions".
