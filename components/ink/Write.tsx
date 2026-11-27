@@ -19,17 +19,18 @@ type Props = {
 /** Text that writes itself stroke by stroke, like a freehand marker, when its sheet plays.
     The real text stays in the page (transparent until written) for screen readers and search. */
 export function Write({ text, as = "span", delay = 0, max = 2000, className, id, tabIndex }: Props) {
-  const { played } = useSheet();
+  const { played, skipped } = useSheet();
   const { reduced } = useBoard();
   const [el, setEl] = useState<HTMLElement | null>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!played || done || !el) return;
-    if (reduced) {
+    if (done) return;
+    if (reduced || skipped) {
       setDone(true); // eslint-disable-line react-hooks/set-state-in-effect -- no animation: show the text at once
       return;
     }
+    if (!played || !el) return;
     let stop: (() => void) | undefined;
     const timer = window.setTimeout(() => {
       const spans = Array.from(el.querySelectorAll<HTMLElement>(".wr"));
@@ -39,7 +40,7 @@ export function Write({ text, as = "span", delay = 0, max = 2000, className, id,
       window.clearTimeout(timer);
       stop?.();
     };
-  }, [played, done, reduced, delay, max, el]);
+  }, [played, skipped, done, reduced, delay, max, el]);
 
   const words = text.split(" ");
   return createElement(

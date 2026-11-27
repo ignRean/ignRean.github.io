@@ -36,7 +36,7 @@ html,body{height:auto!important;overflow:auto!important}
 .viewport{position:static!important;overflow:visible!important}
 .world{position:static!important;display:block!important;transform:none!important}
 .sheet{width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
-.arrow,.compass,.titleblock,.jump{display:none!important}
+.arrow,.compass,.titleblock,.sheetmap,.more-cue{display:none!important}
 *{opacity:1!important}
 `;
 

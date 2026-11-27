@@ -6,7 +6,7 @@
   --color-paper-hi: #fffcf4;
   --color-ink: #1c1a17;
   --color-ink-2: #48433c;
-  --color-ink-3: #6f685d;
+  --color-ink-3: #5f594f; /* 5.8:1 on the paper, for small dates and labels */
   --font-head: "Sharpie", "Segoe Print", cursive;
   --font-body: "Comico", "Segoe Print", "Comic Sans MS", cursive;
 }
@@ -108,26 +108,28 @@ a:hover {
   transition: opacity 0.8s ease;
 }
 
+/* --pad-b is the sheet's bottom padding; the "more below" hint needs it (see .more-cue-wrap). */
 .sheet {
+  --pad-b: 120px;
   position: relative;
   width: 100vw;
   height: var(--vh);
   overflow: hidden auto;
   display: flex;
   flex-direction: column;
-  padding: 88px clamp(20px, 7vw, 120px) 120px;
+  padding: 88px clamp(20px, 7vw, 120px) var(--pad-b);
   scrollbar-width: thin;
   scrollbar-color: var(--color-ink-3) transparent;
 }
 
 .sheet-skills {
+  --pad-b: 190px;
   grid-area: 1 / 2;
-  padding-bottom: 190px;
 }
 
 .sheet-about {
+  --pad-b: 170px;
   grid-area: 1 / 3;
-  padding-bottom: 170px;
 }
 
 .sheet-experience {
@@ -136,8 +138,9 @@ a:hover {
 }
 
 .sheet-hero {
+  --pad-b: clamp(130px, 18vh, 170px);
   grid-area: 2 / 2;
-  padding: clamp(130px, 18vh, 170px) clamp(160px, 21vw, 300px);
+  padding: var(--pad-b) clamp(160px, 21vw, 300px);
 }
 
 .sheet-projects {
@@ -222,35 +225,94 @@ a:hover {
   border-right: 1px solid var(--color-ink);
 }
 
-.jump {
+/* The sheet map: six squares laid out like the sheets on the table. */
+.sheetmap {
   position: fixed;
-  top: 10px;
-  left: 50%;
-  z-index: 20;
+  top: 26px;
+  left: 30px;
+  z-index: 6;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheetmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 13px);
+  grid-template-rows: repeat(3, 13px);
+  gap: 3px;
+}
+
+.sheetmap-cell {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+}
+
+.sheetmap-cell:hover {
+  background: rgb(28 26 23 / 0.25);
+}
+
+.sheetmap-cell[aria-current] {
+  background: var(--color-ink);
+}
+
+.sheetmap-cell:focus-visible {
+  outline-offset: 3px;
+}
+
+.sheetmap-name {
+  font-size: 0.78rem;
+  color: var(--color-ink-2);
+}
+
+/* "More below": sticks to the bottom of a sheet while part of it is out of view.
+   The wrapper has no height, so the hint never shifts the sheet's layout.
+   Sticky positioning stays clear of the sheet's padding, so subtract it to sit 16px from the edge. */
+.more-cue-wrap {
+  position: sticky;
+  bottom: calc(16px - var(--pad-b, 0px));
+  z-index: 3;
+  display: flex;
   justify-content: center;
-  gap: 4px;
-  max-width: calc(100vw - 32px);
-  padding: 8px;
-  background: var(--color-paper-hi);
-  border: 1px solid var(--color-ink);
-  translate: -50% -200%;
-  transition: translate 0.2s ease;
+  height: 0;
+  pointer-events: none;
 }
 
-.jump:focus-within {
-  translate: -50% 0;
+.more-cue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: max-content;
+  padding: 3px 12px;
+  translate: 0 -100%;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: 0.78rem;
+  color: var(--color-ink-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
-.jump button {
-  padding: 4px 8px;
-  font-size: 0.8rem;
+.more-cue.is-shown {
+  opacity: 1;
 }
 
-.jump button[aria-current] {
-  text-decoration: underline;
-  text-underline-offset: 0.28em;
+.more-cue svg {
+  width: 10px;
+  overflow: visible;
+}
+
+.more-cue path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Ink: freehand writing and word-by-word ink ---------- */
@@ -324,6 +386,13 @@ a:hover {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+/* Clicked or typed mid-animation: finish everything on this sheet at once. */
+.is-skipped .flow .fw,
+.is-skipped .scribble path {
+  animation-delay: 0s !important;
+  animation-duration: 1ms !important;
 }
 
 /* ---------- Hand-drawn arrows ---------- */
@@ -1045,18 +1114,40 @@ a:hover {
   .sheet-projects,
   .sheet-skills,
   .sheet-about {
-    padding: 72px 22px 56px;
+    --pad-b: 56px;
+    padding: 72px 22px var(--pad-b);
   }
 
   .sheet-hero {
-    padding: 64px 22px 48px;
+    --pad-b: 48px;
+    padding: 64px 22px var(--pad-b);
   }
 
   .sheet-contact {
-    padding: 40px 22px 56px;
+    padding: 40px 22px var(--pad-b);
   }
 
   .titleblock {
+    display: none;
+  }
+
+  .sheetmap {
+    top: 20px;
+    right: 22px;
+    left: auto;
+  }
+
+  .sheetmap-grid {
+    grid-template-columns: repeat(3, 15px);
+    grid-template-rows: repeat(3, 15px);
+  }
+
+  .sheetmap-cell {
+    width: 15px;
+    height: 15px;
+  }
+
+  .sheetmap-name {
     display: none;
   }
 

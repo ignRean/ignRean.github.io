@@ -6,6 +6,7 @@ import type { SheetId } from "@/lib/sheets";
 export interface BoardState {
   current: SheetId;
   played: Record<SheetId, boolean>;
+  skipped: Record<SheetId, boolean>;
   go: (id: SheetId) => void;
   reduced: boolean;
 }
@@ -22,9 +23,11 @@ export interface SheetState {
   id: SheetId;
   /** True once the sheet has been visited, so its writing and drawings play. */
   played: boolean;
+  /** True when the visitor clicked, typed or scrolled mid-animation: show everything at once. */
+  skipped: boolean;
   active: boolean;
 }
 
-export const SheetContext = createContext<SheetState>({ id: "hero", played: false, active: true });
+export const SheetContext = createContext<SheetState>({ id: "hero", played: false, skipped: false, active: true });
 
 export const useSheet = () => useContext(SheetContext);

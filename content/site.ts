@@ -8,7 +8,7 @@ export const person = {
   location: "Bandar Sunway, Selangor · GMT+8",
   resume: "/Rehaan_Mohammed_SWE_Resume.pdf",
   github: "https://github.com/ignRean",
-  linkedin: "https://www.linkedin.com/in/mohd-rehaan-a8b16533a/",
+  linkedin: "https://www.linkedin.com/in/rehaan-mohiuddin-mohammed/",
   x: "https://x.com/Rean__06",
   instagram: "https://www.instagram.com/rean__06/",
 };
@@ -127,10 +127,11 @@ export const leadership = [
 ];
 
 export const skills: { label: string; items: string[] }[] = [
-  { label: "Languages", items: ["Python", "Java", "Scala", "Dart", "JavaScript", "SQL & PL/SQL", "C#", "Bash", "HTML/CSS"] },
+  // Matches the November 2026 resume.
+  { label: "Languages", items: ["Python", "Java", "Scala", "Dart", "JavaScript", "SQL & PL/SQL", "Bash", "HTML/CSS"] },
   {
     label: "Frameworks",
-    items: ["Flutter", "Pyodide", "xterm.js", "React", "Node.js", "ScalaFX", "OpenCV", "MediaPipe", "NumPy", "Tkinter"],
+    items: ["Flutter", "Pyodide", "xterm.js", "ScalaFX", "OpenCV", "MediaPipe", "NumPy", "Tkinter"],
   },
   { label: "Data", items: ["PostgreSQL", "Oracle", "MongoDB", "SQLite (Drift)", "Supabase"] },
   {

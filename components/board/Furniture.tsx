@@ -18,13 +18,25 @@ export function Furniture() {
         </filter>
       </svg>
 
-      {/* Hidden until focused: lets keyboard users jump straight to a section. */}
-      <nav className="jump" aria-label="Jump to a section">
-        {SHEET_IDS.map((id) => (
-          <button key={id} type="button" onClick={() => go(id)} aria-current={id === current ? "true" : undefined}>
-            {SHEETS[id].name}
-          </button>
-        ))}
+      {/* A map of the six sheets as they lie on the table. Shows where you are; each square is a shortcut. */}
+      <nav className="sheetmap" aria-label="Sections">
+        <div className="sheetmap-grid">
+          {SHEET_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="sheetmap-cell"
+              style={{ gridColumn: SHEETS[id].c + 1, gridRow: SHEETS[id].r + 1 }}
+              aria-label={SHEETS[id].name}
+              aria-current={id === current ? "location" : undefined}
+              title={SHEETS[id].name}
+              onClick={() => go(id)}
+            />
+          ))}
+        </div>
+        <span className="sheetmap-name" aria-hidden="true">
+          {here.no} · {here.name}
+        </span>
       </nav>
 
       <div className="frame" aria-hidden="true">

@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- The link-preview card (public/images/og-card.jpg), drawn like the site.
+     Regenerate: see "Link preview" in README.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sharpie@400,700&display=block">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=comico@400&display=block">
+<style>
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body {
+  position: relative;
+  background: #f2eada radial-gradient(circle, rgb(28 26 23 / .22) 1.3px, transparent 1.7px) 15px 15px / 30px 30px;
+  color: #1c1a17;
+  font-family: 'Comico', cursive;
+  letter-spacing: .03em;
+}
+.frame i { position: absolute; width: 24px; height: 24px; border: 0 solid #5f594f; }
+.frame i:nth-child(1) { top: 22px; left: 22px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.frame i:nth-child(2) { top: 22px; right: 22px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.frame i:nth-child(3) { bottom: 22px; left: 22px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.frame i:nth-child(4) { bottom: 22px; right: 22px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.text { position: absolute; left: 96px; top: 104px; width: 640px; }
+.greet { margin: 0; font: 400 54px/1 'Sharpie', cursive; letter-spacing: 0; }
+.name { margin: 2px 0 26px -8px; font: 700 196px/0.95 'Sharpie', cursive; letter-spacing: 0; }
+.line { margin: 0 0 10px; font-size: 23px; color: #48433c; white-space: nowrap; }
+.url {
+  position: absolute; left: 96px; bottom: 62px; margin: 0;
+  font-size: 22px; letter-spacing: .07em;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px;
+}
+
+.pin { position: absolute; right: 118px; top: 88px; width: 320px; }
+.resume {
+  position: absolute; left: 22%; top: 24%; width: 88%; aspect-ratio: 1 / 1.414;
+  background: #fffcf4; rotate: 6deg;
+  box-shadow: 0 1px 1px rgb(40 30 10 / .08), 0 18px 30px -16px rgb(40 30 10 / .45);
+}
+.resume b {
+  position: absolute; right: 9%; bottom: 4%; rotate: -4deg;
+  font-weight: 400; font-size: 21px;
+}
+.polaroid {
+  position: relative; padding: 16px 16px 0; background: #fffcf4; rotate: -4deg;
+  box-shadow: 0 1px 1px rgb(40 30 10 / .08), 0 22px 36px -18px rgb(40 30 10 / .5);
+}
+.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 18%; }
+.polaroid p { margin: 0; padding: 16px 0 18px; text-align: center; font-size: 23px; }
+.tape {
+  position: absolute; top: -16px; left: 50%; width: 118px; height: 32px; translate: -50% 0; rotate: 3deg;
+  background: rgb(232 222 192 / .85);
+}
+</style>
+</head>
+<body>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+
+  <div class="text">
+    <p class="greet">Hi, I'm</p>
+    <p class="name">Rehaan</p>
+    <p class="line">Software engineering student</p>
+    <p class="line">Sunway University &amp; Lancaster University</p>
+    <p class="line">Looking for an internship · 25 Jan – 23 Apr 2027</p>
+  </div>
+  <p class="url">ignrean.github.io</p>
+
+  <div class="pin">
+    <div class="resume"><b>My resume</b></div>
+    <div class="polaroid">
+      <span class="tape"></span>
+      <img src="../public/images/portrait.jpg" alt="">
+      <p>that's me</p>
+    </div>
+  </div>
+</body>
+</html>

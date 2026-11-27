@@ -7,8 +7,9 @@ import { BoardContext } from "./context";
 import { Furniture } from "./Furniture";
 
 const PAN = 1100; // ms the camera takes to slide between sheets
+const SEEN_KEY = "rmm:intro-seen"; // returning visitors see the start screen at once
 
-const nonePlayed = () => Object.fromEntries(SHEET_IDS.map((id) => [id, false])) as Record<SheetId, boolean>;
+const noSheets = () => Object.fromEntries(SHEET_IDS.map((id) => [id, false])) as Record<SheetId, boolean>;
 
 function fromHash(): SheetId {
   const id = window.location.hash.slice(1);
@@ -19,7 +20,8 @@ function fromHash(): SheetId {
 export function Board({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion() ?? false;
   const [current, setCurrent] = useState<SheetId>("hero");
-  const [played, setPlayed] = useState(nonePlayed);
+  const [played, setPlayed] = useState(noSheets);
+  const [skipped, setSkipped] = useState(noSheets);
   const [ready, setReady] = useState(false);
   const [moving, setMoving] = useState(false); // the very first placement is instant
   const currentRef = useRef<SheetId>("hero");
@@ -33,6 +35,38 @@ export function Board({ children }: { children: ReactNode }) {
   const play = useCallback((id: SheetId) => {
     setPlayed((p) => (p[id] ? p : { ...p, [id]: true }));
   }, []);
+
+  const skip = useCallback((id: SheetId) => {
+    setSkipped((s) => (s[id] ? s : { ...s, [id]: true }));
+  }, []);
+
+  // Returning visitors have seen the intro: show the start screen at once.
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage is only readable after hydration
+      if (window.localStorage.getItem(SEEN_KEY) === "1") skip("hero");
+    } catch {
+      // storage blocked (private mode etc.): just play the intro
+    }
+  }, [skip]);
+
+  useEffect(() => {
+    if (!played.hero) return;
+    try {
+      window.localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      // storage blocked: nothing to remember
+    }
+  }, [played.hero]);
+
+  // Any click, key, scroll or tap finishes the current sheet's animation.
+  useEffect(() => {
+    const onInteract = () => skip(currentRef.current);
+    const opts = { passive: true, capture: true } as const;
+    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    events.forEach((e) => window.addEventListener(e, onInteract, opts));
+    return () => events.forEach((e) => window.removeEventListener(e, onInteract, opts));
+  }, [skip]);
 
   const go = useCallback(
     (id: SheetId, push = true) => {
@@ -80,7 +114,7 @@ export function Board({ children }: { children: ReactNode }) {
       if (cancelled) return;
       readyRef.current = true;
       setReady(true);
-      later(() => play(currentRef.current), reduced ? 0 : 450);
+      later(() => play(currentRef.current), reduced ? 0 : 250);
     });
     return () => {
       cancelled = true;
@@ -162,7 +196,10 @@ export function Board({ children }: { children: ReactNode }) {
     return () => pending.forEach((t) => clearTimeout(t));
   }, []);
 
-  const value = useMemo(() => ({ current, played, go: (id: SheetId) => go(id), reduced }), [current, played, go, reduced]);
+  const value = useMemo(
+    () => ({ current, played, skipped, go: (id: SheetId) => go(id), reduced }),
+    [current, played, skipped, go, reduced],
+  );
   const here = SHEETS[current];
 
   return (

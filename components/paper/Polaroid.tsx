@@ -21,14 +21,15 @@ export function Polaroid({
   className?: string;
   children: ReactNode;
 }) {
-  const { played } = useSheet();
+  const { played, skipped } = useSheet();
   return (
     <motion.figure
+      key={skipped ? "now" : "play"}
       className={`polaroid${className ? ` ${className}` : ""}`}
       style={{ "--rot": `${rot}deg` } as CSSProperties}
-      initial={{ opacity: 0, y: -24, rotate: rot - 8 }}
-      animate={played ? { opacity: 1, y: 0, rotate: rot } : undefined}
-      transition={{ delay: delay / 1000, duration: 0.8, ease: [0.2, 0.8, 0.25, 1.1] }}
+      initial={skipped ? false : { opacity: 0, y: -24, rotate: rot - 8 }}
+      animate={played || skipped ? { opacity: 1, y: 0, rotate: rot } : undefined}
+      transition={skipped ? { duration: 0 } : { delay: delay / 1000, duration: 0.8, ease: [0.2, 0.8, 0.25, 1.1] }}
     >
       {tape && <span className="tape" aria-hidden="true" />}
       <div className="polaroid-photo">{children}</div>

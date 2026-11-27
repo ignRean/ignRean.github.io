@@ -37,6 +37,16 @@ npm run build     # static site in out/
 
 Arrow keys, Escape and swipes move around the board. Each section also has its own link, for example `/#projects`.
 
+## Link preview
+
+The card shown when the link is shared (`public/images/og-card.jpg`) is drawn in `design/og-card.html`. To regenerate it, render that page at 1200×630, for example with headless Edge:
+
+```bash
+msedge --headless=new --window-size=1200,630 --virtual-time-budget=8000 --screenshot=og-card.png design/og-card.html
+```
+
+then save it as `public/images/og-card.jpg`.
+
 ## Deploying
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `out/` to GitHub Pages. In the repository settings, Pages needs its source set to "GitHub Actions".
