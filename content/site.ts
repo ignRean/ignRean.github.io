@@ -8,7 +8,7 @@ export const person = {
   location: "Bandar Sunway, Selangor · GMT+8",
   resume: "/Rehaan_Mohammed_SWE_Resume.pdf",
   github: "https://github.com/ignRean",
-  linkedin: "https://www.linkedin.com/in/rehaan-mohiuddin-mohammed-a8b16533a/",
+  linkedin: "https://www.linkedin.com/in/rehaan-mohiuddin-mohammed/",
   x: "https://x.com/Rean__06",
   instagram: "https://www.instagram.com/rean__06/",
 };
