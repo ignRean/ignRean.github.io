@@ -9,6 +9,15 @@ export interface BoardState {
   skipped: Record<SheetId, boolean>;
   go: (id: SheetId) => void;
   reduced: boolean;
+  hydrated: boolean;
+  overview: boolean;
+  setOverview: (v: boolean) => void;
+  toggleOverview: () => void;
+  xray: boolean;
+  toggleXray: () => void;
+  modalOpen: boolean;
+  setModalOpen: (v: boolean) => void;
+  navHint: string | null;
 }
 
 export const BoardContext = createContext<BoardState | null>(null);

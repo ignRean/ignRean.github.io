@@ -19,24 +19,29 @@ export function Hero() {
           <Flow className="hero-sub" text={intro} delay={900} step={22} />
           <Reveal className="hero-links" delay={1300}>
             <a href={person.github} target="_blank" rel="noopener">
-              GitHub
+              GitHub<span className="sr-only"> (opens in new tab)</span>
             </a>
             <a href={person.linkedin} target="_blank" rel="noopener">
-              LinkedIn
+              LinkedIn<span className="sr-only"> (opens in new tab)</span>
             </a>
-            <a href={`mailto:${person.email}`}>Email</a>
           </Reveal>
         </div>
 
         <div className="pinboard">
           <ResumePage delay={900} />
           <Polaroid caption="that's me" tape delay={500} className="hero-polaroid">
-            <img src="/images/portrait.jpg" alt="Rehaan in a dark suit and red tie" width={640} height={800} />
+            <img
+              src="/images/portrait.jpg"
+              alt="Rehaan in a dark suit and red tie"
+              width={640}
+              height={800}
+              fetchPriority="high"
+            />
           </Polaroid>
         </div>
       </div>
 
-      <nav className="compass" aria-label="Sections">
+      <nav className="compass" aria-label="Section arrows">
         <Arrow dir="up" to="skills" label="Skills" delay={1200} labelMax={450} />
         <Arrow dir="ne" to="about" label="About me" delay={1500} labelMax={500} />
         <Arrow dir="left" to="experience" label="Experience & Accolades" delay={1300} labelMax={800} />

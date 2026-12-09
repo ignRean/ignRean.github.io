@@ -1,8 +1,5 @@
-"use client";
-
-import { motion } from "motion/react";
+import type { CSSProperties } from "react";
 import { person } from "@/content/site";
-import { useSheet } from "../board/context";
 import { Flow } from "../ink/Flow";
 import { Scribble } from "../ink/Scribble";
 
@@ -15,18 +12,14 @@ const LINES: [string, string[]][] = [
 
 /** The resume as a printed page tucked behind the polaroid. One click opens the PDF. */
 export function ResumePage({ delay = 0 }: { delay?: number }) {
-  const { played, skipped } = useSheet();
   return (
-    <motion.a
-      key={skipped ? "now" : "play"}
+    <a
       className="resume"
       href={person.resume}
       target="_blank"
       rel="noopener"
-      aria-label="Resume (PDF)"
-      initial={skipped ? false : { opacity: 0, x: "-18%", y: "-20%", rotate: -4 }}
-      animate={played || skipped ? { opacity: 1, x: 0, y: 0, rotate: 6 } : undefined}
-      transition={skipped ? { duration: 0 } : { delay: delay / 1000, duration: 0.8, ease: [0.2, 0.8, 0.25, 1] }}
+      aria-label="Resume (PDF, opens in new tab)"
+      style={{ "--d": `${delay}ms` } as CSSProperties}
     >
       <span className="resume-sheet">
         <span className="printout" aria-hidden="true">
@@ -53,6 +46,6 @@ export function ResumePage({ delay = 0 }: { delay?: number }) {
           />
         </span>
       </span>
-    </motion.a>
+    </a>
   );
 }

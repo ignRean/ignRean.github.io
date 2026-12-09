@@ -24,8 +24,29 @@ interface Job {
   segs: Seg[];
   size: number;
   ws: number;
+  dpr: number;
   marker: number;
   k: number;
+  passes: number;
+  start: number;
+  end: number;
+  doneDrawn: boolean;
+}
+
+interface Measurement {
+  span: HTMLElement;
+  text: string;
+  font: string;
+  size: number;
+  width: number;
+  height: number;
+  base: number;
+}
+
+export interface WriteStats {
+  passes: number;
+  strokes: number;
+  points: number;
 }
 
 interface Piece {
@@ -233,23 +254,42 @@ function simplify(pts: Pt[], eps: number): Pt[] {
   return rdp(pts.slice(0, far + 1), eps).concat(rdp(pts.slice(far), eps).slice(1));
 }
 
-function prepare(span: HTMLElement, ink: string, dpr: number): Job {
-  const text = span.textContent ?? "";
-  const cs = getComputedStyle(span);
-  const size = parseFloat(cs.fontSize);
-  const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const r = span.getBoundingClientRect();
-  const probe = document.createElement("i");
-  probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-  span.appendChild(probe);
-  const base = probe.getBoundingClientRect().top - r.top;
-  probe.remove();
+/** Batch DOM reads across all spans before creating or appending canvases. */
+function measureSpans(spans: HTMLElement[]): Measurement[] {
+  const probes = spans.map((span) => {
+    const probe = document.createElement("i");
+    probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    span.appendChild(probe);
+    return probe;
+  });
 
+  const measurements = spans.map((span, idx) => {
+    const cs = getComputedStyle(span);
+    const size = parseFloat(cs.fontSize) || 16;
+    const r = span.getBoundingClientRect();
+    const pr = probes[idx].getBoundingClientRect();
+    return {
+      span,
+      text: span.textContent ?? "",
+      font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,
+      size,
+      width: r.width,
+      height: r.height,
+      base: pr.top - r.top,
+    };
+  });
+
+  for (const probe of probes) probe.remove();
+  return measurements;
+}
+
+function prepare(m: Measurement, ink: string, dpr: number): Job {
+  const { span, text, font, size, width, height, base } = m;
   const padX = Math.ceil(size * 0.4);
   const padY = Math.ceil(size * 0.35);
-  const W = Math.ceil(r.width) + padX * 2;
-  const H = Math.ceil(r.height) + padY * 2;
-  const ws = size < 64 ? 2 : 1; // trace small text at 2x so thin strokes survive
+  const W = Math.max(1, Math.ceil(width) + padX * 2);
+  const H = Math.max(1, Math.ceil(height) + padY * 2);
+  const ws = size < 40 ? 2 : 1; // trace very small text at 2x without stalling larger titles
 
   // 1. Find the pen strokes on a working canvas.
   const wc = document.createElement("canvas");
@@ -313,16 +353,91 @@ function prepare(span: HTMLElement, ink: string, dpr: number): Job {
     segs,
     size,
     ws,
+    dpr,
     marker: (passes * 2 + 2) * 1.15, // a tip wide enough to cover the thickest stroke
     k: dpr / ws,
+    passes,
+    start: 0,
+    end: 0,
+    doneDrawn: false,
   };
 }
 
-function draw(job: Job, t: number) {
+function strokeHead(s: Seg, target: number): Pt {
+  const p = s.pts;
+  if (p.length === 1) return p[0];
+  for (let j = 1; j < p.length; j++) {
+    if (s.cum[j] >= target) {
+      const f = (target - s.cum[j - 1]) / (s.cum[j] - s.cum[j - 1] || 1);
+      return [p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f];
+    }
+  }
+  return p[p.length - 1];
+}
+
+function draw(job: Job, t: number, xray: boolean) {
   const c = job.ctx;
   const k = job.k;
   c.globalCompositeOperation = "source-over";
   c.clearRect(0, 0, job.cv.width, job.cv.height);
+
+  if (xray) {
+    // Faint ghost of the real glyph underneath, plus the 1px Zhang-Suen skeleton in blueprint cobalt.
+    c.globalAlpha = 0.16;
+    c.drawImage(job.tc, 0, 0);
+    c.globalAlpha = 1;
+
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.lineWidth = Math.max(1.4, 1.5 * job.dpr);
+    c.strokeStyle = "#1e4f8a";
+    c.beginPath();
+    const starts: Pt[] = [];
+    let penTip: Pt | null = null;
+    for (const s of job.segs) {
+      if (t < s.t0) break;
+      const doneFrac = Math.min(1, (t - s.t0) / (s.t1 - s.t0 || 1));
+      const target = doneFrac * s.len;
+      const p = s.pts;
+      starts.push(p[0]);
+      c.moveTo(p[0][0] * k, p[0][1] * k);
+      if (p.length === 1) {
+        c.lineTo(p[0][0] * k + 0.1, p[0][1] * k);
+      } else {
+        for (let j = 1; j < p.length; j++) {
+          if (s.cum[j] <= target) {
+            c.lineTo(p[j][0] * k, p[j][1] * k);
+            continue;
+          }
+          const head = strokeHead(s, target);
+          c.lineTo(head[0] * k, head[1] * k);
+          break;
+        }
+      }
+      if (doneFrac < 1) {
+        penTip = strokeHead(s, target);
+      }
+    }
+    c.stroke();
+
+    // Vermilion red pen-down anchor dots at the start of every traced stroke.
+    c.fillStyle = "#b53824";
+    const r = 2.1 * job.dpr;
+    for (const [sx, sy] of starts) {
+      c.beginPath();
+      c.arc(sx * k, sy * k, r, 0, Math.PI * 2);
+      c.fill();
+    }
+    if (penTip) {
+      c.strokeStyle = "#b53824";
+      c.lineWidth = 1.5 * job.dpr;
+      c.beginPath();
+      c.arc(penTip[0] * k, penTip[1] * k, 3.8 * job.dpr, 0, Math.PI * 2);
+      c.stroke();
+    }
+    return;
+  }
+
   c.lineCap = "round";
   c.lineJoin = "round";
   c.lineWidth = job.marker * k;
@@ -342,8 +457,8 @@ function draw(job: Job, t: number) {
         c.lineTo(p[j][0] * k, p[j][1] * k);
         continue;
       }
-      const f = (target - s.cum[j - 1]) / (s.cum[j] - s.cum[j - 1] || 1);
-      c.lineTo((p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f) * k, (p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f) * k);
+      const head = strokeHead(s, target);
+      c.lineTo(head[0] * k, head[1] * k);
       break;
     }
   }
@@ -354,30 +469,60 @@ function draw(job: Job, t: number) {
 
 /** Write the given word spans one after another. Calls `onDone` when finished.
     Returns a function that stops the animation and removes the canvases. */
-export function write(spans: HTMLElement[], opts: { ink: string; max: number; onDone: () => void }): () => void {
+export function write(
+  spans: HTMLElement[],
+  opts: {
+    ink: string;
+    max: number;
+    xray?: boolean;
+    keepCanvas?: boolean;
+    onDone?: (stats: WriteStats) => void;
+  },
+): () => void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const jobs = spans.map((s) => prepare(s, opts.ink, dpr));
+  const validSpans = spans.filter((s) => (s.textContent ?? "").trim().length > 0);
+  if (!validSpans.length) {
+    opts.onDone?.({ passes: 0, strokes: 0, points: 0 });
+    return () => undefined;
+  }
+
+  const measurements = measureSpans(validSpans);
+  const jobs = measurements.map((m) => prepare(m, opts.ink, dpr));
+  const xray = Boolean(opts.xray);
 
   // Timeline: words one after another; small text writes faster per em than big text.
   let t = 0;
+  let maxPasses = 0;
+  let totalStrokes = 0;
+  let totalPoints = 0;
   jobs.forEach((job, wi) => {
     const v = 0.9 + job.size * 0.008; // CSS px per ms
     if (wi) t += 110;
+    const wordStart = t;
     for (const s of job.segs) {
       t += s.lift;
       s.t0 = t;
       t += s.len / job.ws / v;
       s.t1 = t;
+      totalPoints += s.pts.length;
     }
+    job.start = job.segs[0]?.t0 ?? wordStart;
+    job.end = job.segs[job.segs.length - 1]?.t1 ?? wordStart;
+    maxPasses = Math.max(maxPasses, job.passes);
+    totalStrokes += job.segs.length;
   });
+
   const scale = t > opts.max ? opts.max / t : 1;
   for (const job of jobs) {
+    job.start *= scale;
+    job.end *= scale;
     for (const s of job.segs) {
       s.t0 *= scale;
       s.t1 *= scale;
     }
   }
   const total = t * scale;
+  const stats: WriteStats = { passes: maxPasses, strokes: totalStrokes, points: totalPoints };
   const start = performance.now();
   let raf = 0;
   let stopped = false;
@@ -385,12 +530,23 @@ export function write(spans: HTMLElement[], opts: { ink: string; max: number; on
   const frame = (now: number) => {
     if (stopped) return;
     const e = now - start;
-    for (const job of jobs) draw(job, e);
+    for (const job of jobs) {
+      if (job.doneDrawn || e < job.start) continue;
+      if (e >= job.end) {
+        draw(job, job.end, xray);
+        job.doneDrawn = true;
+      } else {
+        draw(job, e, xray);
+      }
+    }
     if (e < total) {
       raf = requestAnimationFrame(frame);
       return;
     }
-    opts.onDone();
+    if (!opts.keepCanvas) {
+      for (const job of jobs) job.cv.remove();
+    }
+    opts.onDone?.(stats);
   };
   frame(start);
 

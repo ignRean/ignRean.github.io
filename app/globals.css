@@ -1,14 +1,34 @@
 @import "tailwindcss";
 
-/* Paper and ink. Sharpie for headings, Comico for everything else (both from Fontshare). */
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Paper and ink. Sharpie for headings, Comico for drafting annotations, self-hosted Switzer for readable copy. */
 @theme {
   --color-paper: #f2eada;
   --color-paper-hi: #fffcf4;
   --color-ink: #1c1a17;
   --color-ink-2: #48433c;
   --color-ink-3: #5f594f; /* 5.8:1 on the paper, for small dates and labels */
+  --color-accent: #b53824; /* vermilion drafting pencil */
+  --color-blueprint: #1e4f8a; /* blueprint cobalt for X-Ray skeleton strokes */
   --font-head: "Sharpie", "Segoe Print", cursive;
-  --font-body: "Comico", "Segoe Print", "Comic Sans MS", cursive;
+  --font-note: "Comico", "Segoe Print", "Comic Sans MS", cursive;
+  --font-body: "Switzer", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
 :root {
@@ -29,30 +49,34 @@
 html,
 body {
   height: 100%;
+  overscroll-behavior-x: none;
 }
 
 body {
   overflow: hidden;
   background: var(--color-paper);
   color: var(--color-ink);
-  font: 400 1rem/1.55 var(--font-body);
-  letter-spacing: 0.02em;
+  font: 400 1rem/1.6 var(--font-body);
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
 }
 
 a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.28em;
+  text-decoration-color: rgb(28 26 23 / 0.45);
+  text-underline-offset: 0.24em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 a:hover {
   text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-accent);
 }
 
 :focus-visible {
   outline: 2px dashed var(--color-ink);
-  outline-offset: 6px;
+  outline-offset: 5px;
 }
 
 [tabindex="-1"]:focus {
@@ -64,6 +88,14 @@ a:hover {
   color: var(--color-paper);
 }
 
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: rgb(28 26 23 / 0.07);
+  padding: 0.08em 0.32em;
+  border-radius: 3px;
+}
+
 /* ---------- The table: one sheet of dotted paper, 3 x 3 screens ---------- */
 
 .viewport {
@@ -73,6 +105,7 @@ a:hover {
 }
 
 .world {
+  --ov-scale: 0.285;
   position: absolute;
   top: 0;
   left: 0;
@@ -82,9 +115,9 @@ a:hover {
   background-image: radial-gradient(circle, var(--dot) 1.1px, transparent 1.5px);
   background-size: 28px 28px;
   background-position: 14px 14px;
+  transform-origin: 0 0;
   transform: translate3d(calc(var(--cx, 1) * -100vw), calc(var(--cy, 1) * -1 * var(--vh)), 0);
-  transition: opacity 0.8s ease;
-  will-change: transform;
+  transition: opacity 0.65s ease;
 }
 
 /* The paper fades in once the fonts are ready. Only opacity here: the transitions live on .world. */
@@ -96,61 +129,133 @@ a:hover {
   opacity: 1;
 }
 
-/* The camera glides between sheets. These must come after the rules above:
-   an equally specific rule later in the file would replace this transition. */
-.world.is-moving {
+/* The camera glides between sheets. These must come after the rules above. */
+.world.is-moving,
+.viewport.is-overview .world {
+  will-change: transform;
   transition:
     transform 1.1s cubic-bezier(0.7, 0, 0.2, 1),
-    opacity 0.8s ease;
+    opacity 0.65s ease;
+}
+
+.viewport.is-overview .world {
+  transform: translate3d(
+      calc(50vw - 150vw * var(--ov-scale)),
+      calc(var(--vh) * (0.5 - 1.5 * var(--ov-scale))),
+      0
+    )
+    scale(var(--ov-scale));
+  transition:
+    transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.65s ease;
 }
 
 .world.is-resizing {
-  transition: opacity 0.8s ease;
+  transition: opacity 0.65s ease;
 }
 
 /* --pad-b is the sheet's bottom padding; the "more below" hint needs it (see .more-cue-wrap). */
 .sheet {
-  --pad-b: 120px;
+  --pad-b: 88px;
   position: relative;
   width: 100vw;
   height: var(--vh);
   overflow: hidden auto;
+  overscroll-behavior-x: none;
   display: flex;
   flex-direction: column;
-  padding: 88px clamp(20px, 7vw, 120px) var(--pad-b);
+  padding: 104px clamp(20px, 7vw, 120px) var(--pad-b);
   scrollbar-width: thin;
   scrollbar-color: var(--color-ink-3) transparent;
 }
 
 .sheet-skills {
-  --pad-b: 190px;
   grid-area: 1 / 2;
 }
 
 .sheet-about {
-  --pad-b: 170px;
   grid-area: 1 / 3;
 }
 
 .sheet-experience {
   grid-area: 2 / 1;
-  padding-right: clamp(150px, 15vw, 240px);
+  padding-right: clamp(165px, 16vw, 240px);
 }
 
 .sheet-hero {
-  --pad-b: clamp(130px, 18vh, 170px);
+  --pad-b: clamp(110px, 16vh, 156px);
   grid-area: 2 / 2;
-  padding: var(--pad-b) clamp(160px, 21vw, 300px);
+  padding: var(--pad-b) clamp(170px, 21vw, 290px);
 }
 
 .sheet-projects {
   grid-area: 2 / 3;
-  padding-left: clamp(150px, 15vw, 240px);
+  padding-left: clamp(165px, 16vw, 240px);
 }
 
 .sheet-contact {
   grid-area: 3 / 2;
-  padding-top: 190px;
+}
+
+/* Overview mode: show every sheet at once with bold clickable jump plates. */
+.viewport.is-overview .sheet {
+  padding-top: 136px;
+  overflow: hidden;
+  outline: 4px dashed var(--rule);
+  outline-offset: -12px;
+}
+
+.viewport.is-overview .flow .fw {
+  clip-path: none !important;
+  animation: none !important;
+}
+
+.viewport.is-overview .scribble path {
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+}
+
+.viewport.is-overview .write .wr {
+  color: inherit !important;
+}
+
+.overview-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 36px;
+  background: rgb(242 234 218 / 0.14);
+  cursor: pointer;
+  transition: background-color 0.2s ease, outline-color 0.2s ease;
+}
+
+.overview-hit:hover,
+.overview-hit:focus-visible {
+  background: rgb(181 56 36 / 0.08);
+  outline: 6px solid var(--color-accent);
+  outline-offset: -12px;
+}
+
+.overview-badge {
+  padding: 12px 26px;
+  border: 3px solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-head);
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--color-ink);
+  box-shadow: 0 10px 24px -10px rgb(40 30 10 / 0.35);
+}
+
+.overview-hit:hover .overview-badge,
+.overview-hit:focus-visible .overview-badge {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 /* ---------- Drafting-table furniture ---------- */
@@ -206,12 +311,14 @@ a:hover {
   grid-template-columns: auto auto;
   border: 1px solid var(--color-ink);
   background: var(--color-paper);
-  font-size: 12px;
-  line-height: 1.2;
+  font-family: var(--font-note);
+  font-size: 11.5px;
+  line-height: 1.25;
+  pointer-events: none;
 }
 
 .titleblock > span {
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-top: 1px solid var(--color-ink);
 }
 
@@ -225,38 +332,55 @@ a:hover {
   border-right: 1px solid var(--color-ink);
 }
 
-/* The sheet map: six squares laid out like the sheets on the table. */
+/* Top-left drafting controls: clickable 3x3 sheet map + Full table + X-Ray toggles. */
 .sheetmap {
   position: fixed;
-  top: 26px;
-  left: 30px;
-  z-index: 6;
+  top: 16px;
+  left: 20px;
+  right: auto;
+  z-index: 15;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 6px;
+  background: rgb(242 234 218 / 0.94);
 }
 
 .sheetmap-grid {
   display: grid;
-  grid-template-columns: repeat(3, 13px);
-  grid-template-rows: repeat(3, 13px);
-  gap: 3px;
+  grid-template-columns: repeat(3, 18px);
+  grid-template-rows: repeat(3, 18px);
+  gap: 6px;
 }
 
 .sheetmap-cell {
-  width: 13px;
-  height: 13px;
+  position: relative;
+  width: 18px;
+  height: 18px;
   border: 1.5px solid var(--color-ink);
   border-radius: 2px;
-  transition: background-color 0.2s ease;
+  background: var(--color-paper);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+/* Expand hit target to 24x24px without bloating the grid footprint. */
+.sheetmap-cell::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 
 .sheetmap-cell:hover {
-  background: rgb(28 26 23 / 0.25);
+  border-color: var(--color-accent);
+  background: rgb(181 56 36 / 0.22);
 }
 
 .sheetmap-cell[aria-current] {
-  background: var(--color-ink);
+  border-color: var(--color-accent);
+  background: var(--color-accent);
 }
 
 .sheetmap-cell:focus-visible {
@@ -264,21 +388,92 @@ a:hover {
 }
 
 .sheetmap-name {
+  min-width: 120px;
+  font-family: var(--font-note);
   font-size: 0.78rem;
   color: var(--color-ink-2);
 }
 
-/* "More below": sticks to the bottom of a sheet while part of it is out of view.
-   The wrapper has no height, so the hint never shifts the sheet's layout.
-   Sticky positioning stays clear of the sheet's padding, so subtract it to sit 16px from the edge. */
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-paper);
+  font-family: var(--font-note);
+  font-size: 0.76rem;
+  line-height: 1.2;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.table-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.table-btn.is-on,
+.table-btn.is-on:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper-hi);
+}
+
+.table-btn-xray.is-on,
+.table-btn-xray.is-on:hover {
+  background: var(--color-blueprint);
+  border-color: var(--color-blueprint);
+  color: var(--color-paper-hi);
+}
+
+.table-btn kbd {
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+
+.nav-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 25;
+  translate: -50% 0;
+  padding: 6px 14px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-note);
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  box-shadow: 0 8px 20px -10px rgb(40 30 10 / 0.35);
+}
+
+/* "More below": sticks to the bottom of a sheet while part of it is out of view. */
 .more-cue-wrap {
   position: sticky;
-  bottom: calc(16px - var(--pad-b, 0px));
+  bottom: calc(20px - var(--pad-b, 0px));
   z-index: 3;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   height: 0;
   pointer-events: none;
+}
+
+.sheet-hero .more-cue-wrap {
+  display: none;
 }
 
 .more-cue {
@@ -286,11 +481,13 @@ a:hover {
   align-items: center;
   gap: 6px;
   height: max-content;
-  padding: 3px 12px;
+  padding: 4px 12px;
   translate: 0 -100%;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  background: var(--color-paper);
+  background: var(--color-paper-hi);
+  box-shadow: 0 4px 12px -4px rgb(40 30 10 / 0.2);
+  font-family: var(--font-note);
   font-size: 0.78rem;
   color: var(--color-ink-2);
   opacity: 0;
@@ -388,11 +585,36 @@ a:hover {
   }
 }
 
-/* Clicked or typed mid-animation: finish everything on this sheet at once. */
-.is-skipped .flow .fw,
+/* Clicked or typed mid-animation (even before .is-played): show everything on this sheet immediately. */
+.is-skipped .flow .fw {
+  clip-path: none !important;
+  animation: none !important;
+}
+
 .is-skipped .scribble path {
-  animation-delay: 0s !important;
-  animation-duration: 1ms !important;
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+}
+
+/* Pure-CSS entrance transitions for Reveal, Polaroid, and tucked ResumePage. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+
+.js .is-played .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.is-skipped .reveal,
+.viewport.is-overview .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 
 /* ---------- Hand-drawn arrows ---------- */
@@ -454,7 +676,7 @@ a:hover {
 }
 
 .arrow-down {
-  bottom: clamp(20px, 4vh, 48px);
+  bottom: clamp(18px, 3.6vh, 44px);
   left: 50%;
   align-items: center;
   translate: -50% 0;
@@ -526,6 +748,44 @@ a:hover {
   pointer-events: auto;
 }
 
+/* Keep outer-sheet return arrows from scrolling away or colliding with content. */
+.sheet-projects > .arrow-left {
+  order: -1;
+  position: sticky;
+  top: 44vh;
+  left: auto;
+  align-self: flex-start;
+  margin-left: calc(clamp(16px, 3.5vw, 56px) - clamp(165px, 16vw, 240px));
+  margin-bottom: -96px;
+  translate: none;
+}
+
+.sheet-experience > .arrow-right {
+  order: -1;
+  position: sticky;
+  top: 44vh;
+  right: auto;
+  align-self: flex-end;
+  margin-right: calc(clamp(16px, 3.5vw, 56px) - clamp(165px, 16vw, 240px));
+  margin-bottom: -96px;
+  translate: none;
+}
+
+.sheet-skills > .arrow,
+.sheet-about > .arrow {
+  position: static;
+  align-self: center;
+  margin-top: 36px;
+  translate: none;
+}
+
+.sheet-contact > .arrow {
+  position: static;
+  align-self: center;
+  margin: 0 0 28px;
+  translate: none;
+}
+
 /* ---------- Polaroids and paper ---------- */
 
 .polaroid {
@@ -533,12 +793,37 @@ a:hover {
   width: var(--w, 240px);
   padding: 12px 12px 0;
   background: var(--color-paper-hi);
+  transform: rotate(var(--rot, -4deg));
   box-shadow:
     0 1px 1px rgb(40 30 10 / 0.08),
     0 18px 30px -16px rgb(40 30 10 / 0.45);
   transition:
     scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1),
     box-shadow 0.35s ease;
+}
+
+.js .polaroid {
+  opacity: 0;
+  transform: translateY(-24px) rotate(calc(var(--rot, -4deg) - 8deg));
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.8, 0.25, 1.1) var(--d, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.25, 1.1) var(--d, 0ms),
+    scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1),
+    box-shadow 0.35s ease;
+}
+
+.js .is-played .polaroid {
+  opacity: 1;
+  transform: translateY(0) rotate(var(--rot, -4deg));
+}
+
+.is-skipped .polaroid,
+.viewport.is-overview .polaroid {
+  opacity: 1 !important;
+  transform: rotate(var(--rot, -4deg)) !important;
+  transition:
+    scale 0.35s cubic-bezier(0.3, 0.7, 0.3, 1),
+    box-shadow 0.35s ease !important;
 }
 
 .polaroid:hover {
@@ -562,7 +847,8 @@ a:hover {
 
 .polaroid figcaption {
   padding: 12px 4px 14px;
-  font-size: 1rem;
+  font-family: var(--font-note);
+  font-size: 0.96rem;
   line-height: 1.2;
   text-align: center;
 }
@@ -598,6 +884,27 @@ a:hover {
   aspect-ratio: 1 / 1.414;
   color: var(--color-ink);
   text-decoration: none;
+  transform: rotate(6deg);
+}
+
+.js .resume {
+  opacity: 0;
+  transform: translate(-18%, -20%) rotate(-4deg);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.8, 0.25, 1) var(--d, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.25, 1) var(--d, 0ms);
+}
+
+.js .is-played .resume {
+  opacity: 1;
+  transform: translate(0, 0) rotate(6deg);
+}
+
+.is-skipped .resume,
+.viewport.is-overview .resume {
+  opacity: 1 !important;
+  transform: rotate(6deg) !important;
+  transition: none !important;
 }
 
 .resume:focus-visible {
@@ -680,7 +987,8 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 1rem;
+  font-family: var(--font-note);
+  font-size: 0.95rem;
   rotate: -4deg;
 }
 
@@ -713,6 +1021,12 @@ a:hover {
   fill: var(--color-paper-hi);
   stroke: var(--color-ink);
   stroke-width: 1.1;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.sketch-hand .joints circle.is-lit {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
 }
 
 .sketch-hand .pinch {
@@ -720,6 +1034,23 @@ a:hover {
   stroke: var(--color-ink-3);
   stroke-width: 1;
   stroke-dasharray: 2 2.5;
+}
+
+.sketch-hand .pinch.is-highlight {
+  stroke: var(--color-accent);
+  stroke-width: 1.4;
+}
+
+.sketch-hand .ema-raw {
+  stroke: var(--color-ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.sketch-hand .ema-smooth {
+  stroke: var(--color-blueprint);
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 /* All sizes below are relative to the photo square (the container), not the page. */
@@ -808,15 +1139,16 @@ a:hover {
 .name {
   margin: 0 0 0.2em -0.03em;
   font-family: var(--font-head);
-  font-size: clamp(3.6rem, 9vw, 8.5rem);
+  font-size: clamp(3.6rem, 9vw, 8.2rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
 }
 
 .hero-sub {
-  max-width: 30em;
-  font-size: clamp(0.95rem, 1.2vw, 1.075rem);
+  max-width: 34em;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  line-height: 1.55;
   color: var(--color-ink-2);
   text-wrap: pretty;
 }
@@ -824,8 +1156,9 @@ a:hover {
 .hero-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
+  gap: 8px 22px;
   margin-top: 20px;
+  font-weight: 500;
 }
 
 .hero-polaroid {
@@ -856,7 +1189,7 @@ a:hover {
 }
 
 .sheet-title {
-  margin-bottom: clamp(22px, 4vh, 44px);
+  margin-bottom: clamp(22px, 4vh, 42px);
   font-family: var(--font-head);
   font-size: clamp(2.5rem, 5.6vw, 4.4rem);
   font-weight: 700;
@@ -865,10 +1198,132 @@ a:hover {
 }
 
 .about-text {
-  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-  line-height: 1.75;
+  font-size: clamp(1.02rem, 1.4vw, 1.16rem);
+  line-height: 1.72;
   color: var(--color-ink-2);
   text-wrap: pretty;
+}
+
+/* Interactive Scratchpad on About */
+
+.scratchpad {
+  margin-top: 32px;
+  padding: 18px 20px;
+  border: 1.5px dashed var(--rule);
+  border-radius: 4px;
+  background: rgb(255 252 244 / 0.55);
+}
+
+.scratchpad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.scratchpad-title {
+  font-family: var(--font-note);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+.scratchpad-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-note);
+  font-size: 0.8rem;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.scratchpad-check input {
+  accent-color: var(--color-blueprint);
+}
+
+.scratchpad-desc {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.scratchpad-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.scratchpad-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+.scratchpad-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-ink);
+  font-family: var(--font-note);
+  font-size: 0.85rem;
+  color: var(--color-paper-hi);
+  cursor: pointer;
+}
+
+.scratchpad-btn:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.scratchpad-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 74px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 3px;
+  background: var(--color-paper);
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.3px);
+  background-size: 16px 16px;
+  overflow: hidden;
+}
+
+.scratchpad-words {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.scratchpad-stage .wr {
+  position: relative;
+  display: inline-block;
+}
+
+.scratchpad-stage .wr canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scratchpad-stage:not(.is-done) .wr {
+  color: transparent;
+}
+
+.scratchpad-stats {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--color-ink-3);
 }
 
 /* Projects */
@@ -886,6 +1341,33 @@ a:hover {
   gap: 24px;
 }
 
+.project-trigger {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.project-zoom-cue {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-note);
+  font-size: 0.74rem;
+  color: var(--color-ink-3);
+  text-align: center;
+  opacity: 0.72;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.project-trigger:hover .project-zoom-cue,
+.project-trigger:focus-visible .project-zoom-cue {
+  color: var(--color-accent);
+  opacity: 1;
+}
+
 .project-polaroid {
   --w: clamp(128px, 11vw, 168px);
 }
@@ -896,7 +1378,7 @@ a:hover {
 
 .project-polaroid figcaption {
   padding: 9px 2px 11px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .project-title {
@@ -911,32 +1393,327 @@ a:hover {
   display: inline-block;
   margin-top: 6px;
   padding: 1px 6px;
-  border: 1px solid var(--color-ink-3);
+  border: 1px solid var(--color-accent);
   border-radius: 3px;
+  font-family: var(--font-note);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: var(--color-ink-2);
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
 }
 
 .project-summary {
   margin-top: 8px;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   line-height: 1.55;
   color: var(--color-ink-2);
 }
 
 .project-stack {
   margin-top: 8px;
+  font-family: var(--font-mono);
   font-size: 0.74rem;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
   color: var(--color-ink-3);
 }
 
 .project-links {
   display: flex;
-  gap: 16px;
-  margin-top: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.project-notes-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(181 56 36 / 0.55);
+  text-underline-offset: 0.24em;
+  cursor: pointer;
+}
+
+.project-notes-btn:hover {
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-accent);
+}
+
+/* ---------- Project Field Notes Modal ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 36px);
+  background: rgb(28 26 23 / 0.54);
+  overflow-y: auto;
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 920px);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: clamp(18px, 2.2vw, 26px);
+  background: var(--color-paper-hi);
+  color: var(--color-ink);
+  box-shadow:
+    0 2px 4px rgb(28 26 23 / 0.12),
+    0 28px 60px -18px rgb(20 16 10 / 0.55);
+}
+
+.modal-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-note);
+  font-size: 0.78rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.modal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.modal-frame {
+  padding: 12px 12px 0;
+  background: var(--color-paper);
+  border: 1px solid var(--rule);
+}
+
+.modal-frame img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: #f6f1e5;
+}
+
+.modal-frame figcaption {
+  padding: 10px 4px 12px;
+  font-family: var(--font-note);
+  font-size: 0.9rem;
+  text-align: center;
+  color: var(--color-ink-2);
+}
+
+.modal-title {
+  font-family: var(--font-head);
+  font-size: clamp(1.85rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.modal-meta {
+  margin-top: 4px;
+  font-family: var(--font-note);
   font-size: 0.85rem;
+  color: var(--color-ink-3);
+}
+
+.modal-summary {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.modal-section {
+  margin-top: 11px;
+}
+
+.modal-label {
+  font-family: var(--font-note);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-3);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+}
+
+.modal-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.87rem;
+  line-height: 1.44;
+  color: var(--color-ink);
+}
+
+.modal-highlights li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.modal-highlights li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.modal-note {
+  font-size: 0.87rem;
+  line-height: 1.46;
+  color: var(--color-ink-2);
+}
+
+.modal-stack {
+  margin-top: 10px;
+}
+
+.modal-repo-note {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px dashed var(--rule);
+  background: var(--color-paper);
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--color-ink-2);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 12px;
+}
+
+.modal-link {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.modal-walkthrough {
+  padding: 6px 14px;
+  border: 1px solid var(--color-ink);
+  border-radius: 3px;
+  background: var(--color-ink);
+  font-family: var(--font-note);
+  font-size: 0.82rem;
+  color: var(--color-paper-hi);
+  cursor: pointer;
+}
+
+.modal-walkthrough:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Interactive diagrams inside ProjectModal */
+
+.diagram-box {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  background: var(--color-paper);
+}
+
+.diagram-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.diagram-pill {
+  padding: 4px 8px;
+  border: 1px solid var(--color-ink-3);
+  border-radius: 3px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.diagram-pill.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-paper-hi);
+}
+
+.diagram-svg {
+  max-height: 290px;
+  border: 1px solid var(--rule);
+}
+
+.diagram-caption {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.diagram-kicker {
+  font-family: var(--font-note);
+  font-size: 0.82rem;
+  color: var(--color-accent);
+  margin-bottom: 12px;
+}
+
+.bench-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.bench-col {
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--color-paper-hi);
+}
+
+.bench-col h4 {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.bench-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.bench-col li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bench-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
 }
 
 /* Experience & Accolades */
@@ -955,60 +1732,63 @@ a:hover {
   padding-bottom: 6px;
   margin-bottom: 10px;
   border-bottom: 1px solid var(--rule);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-note);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
   color: var(--color-ink-3);
 }
 
 .block p {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   color: var(--color-ink-2);
 }
 
 .block strong {
-  font-weight: 400;
+  font-weight: 600;
   color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.28em;
+  text-decoration: none;
 }
 
 .meta {
   margin-top: 8px;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--color-ink-3);
 }
 
 .meta.small {
   margin-top: 4px;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
 }
 
 .dated li {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 78px minmax(0, 1fr);
   gap: 12px;
-  padding: 5px 0;
-  font-size: 0.95rem;
+  padding: 6px 0;
+  font-size: 0.94rem;
   color: var(--color-ink-2);
 }
 
 .dated .date {
-  font-size: 0.8rem;
+  font-family: var(--font-note);
+  font-size: 0.78rem;
   line-height: 1.9;
   color: var(--color-ink-3);
 }
 
 .credential {
   display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--color-ink-3);
 }
 
 .circled {
   position: relative;
   white-space: nowrap;
+  font-weight: 600;
   color: var(--color-ink);
 }
 
@@ -1018,11 +1798,12 @@ a:hover {
   left: -10%;
   width: 120%;
   height: 196%;
+  color: var(--color-accent);
   pointer-events: none;
 }
 
 .circle path {
-  stroke-width: 1.6;
+  stroke-width: 1.8;
 }
 
 /* Skills */
@@ -1040,13 +1821,15 @@ a:hover {
 }
 
 .parts dt {
-  font-size: 0.8rem;
+  font-family: var(--font-note);
+  font-size: 0.82rem;
   line-height: 1.9;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   color: var(--color-ink-3);
 }
 
 .parts dd {
+  font-size: 0.98rem;
   color: var(--color-ink-2);
 }
 
@@ -1060,21 +1843,54 @@ a:hover {
 
 .contact .sheet-title {
   margin-bottom: 14px;
-  font-size: clamp(3.4rem, 9vw, 7rem);
+  font-size: clamp(3.4rem, 9vw, 6.6rem);
 }
 
 .contact-lead {
   color: var(--color-ink-2);
 }
 
+.contact-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px 14px;
+  margin: 8px 0 6px;
+}
+
 .contact-email {
-  margin: 6px 0 4px;
-  font-size: clamp(1.05rem, 2.4vw, 1.6rem);
+  font-size: clamp(1.05rem, 2.3vw, 1.55rem);
+  font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+.copy-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--color-ink-3);
+  border-radius: 3px;
+  background: var(--color-paper-hi);
+  font-family: var(--font-note);
+  font-size: 0.78rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.copy-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.copy-btn.is-copied {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-paper-hi);
 }
 
 .contact-resume {
   margin-bottom: 20px;
+  font-size: 0.95rem;
   color: var(--color-ink-2);
 }
 
@@ -1082,7 +1898,8 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 22px;
+  gap: 8px 22px;
+  font-weight: 500;
 }
 
 .contact .meta {
@@ -1093,7 +1910,7 @@ a:hover {
   margin-top: 4px;
 }
 
-/* ---------- Narrower screens ---------- */
+/* ---------- Narrower & shorter screens ---------- */
 
 /* On short screens the title block would sit on top of the text, so it steps aside. */
 @media (max-height: 820px) {
@@ -1108,65 +1925,12 @@ a:hover {
   }
 }
 
-@media (max-width: 767px) {
-  .sheet,
-  .sheet-experience,
-  .sheet-projects,
-  .sheet-skills,
-  .sheet-about {
-    --pad-b: 56px;
-    padding: 72px 22px var(--pad-b);
-  }
-
+@media (max-width: 960px), (max-height: 679px) {
   .sheet-hero {
-    --pad-b: 48px;
-    padding: 64px 22px var(--pad-b);
+    --pad-b: 56px;
+    padding: 84px clamp(22px, 6vw, 80px) var(--pad-b);
   }
 
-  .sheet-contact {
-    padding: 40px 22px var(--pad-b);
-  }
-
-  .titleblock {
-    display: none;
-  }
-
-  .sheetmap {
-    top: 20px;
-    right: 22px;
-    left: auto;
-  }
-
-  .sheetmap-grid {
-    grid-template-columns: repeat(3, 15px);
-    grid-template-rows: repeat(3, 15px);
-  }
-
-  .sheetmap-cell {
-    width: 15px;
-    height: 15px;
-  }
-
-  .sheetmap-name {
-    display: none;
-  }
-
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .pinboard {
-    order: -1;
-    justify-self: start;
-    margin: 0 0 44px 8px;
-  }
-
-  .hero-polaroid {
-    --w: 150px;
-  }
-
-  /* The hero's arrows become a small hand-drawn map below the intro. */
   .compass {
     position: static;
     display: grid;
@@ -1175,8 +1939,8 @@ a:hover {
       ". up ne"
       "left . right"
       ". down .";
-    gap: 20px 6px;
-    margin-top: 36px;
+    gap: 20px 8px;
+    margin-top: 32px;
     pointer-events: auto;
   }
 
@@ -1207,29 +1971,107 @@ a:hover {
     grid-area: down;
   }
 
+  .compass .arrow-left .arrow-label {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .world {
+    --ov-scale: 0.255;
+  }
+
+  .sheet,
+  .sheet-experience,
+  .sheet-projects,
+  .sheet-skills,
+  .sheet-about {
+    --pad-b: 56px;
+    padding: 96px 22px var(--pad-b);
+  }
+
+  .sheet-hero {
+    --pad-b: 48px;
+    padding: 108px 22px var(--pad-b);
+  }
+
+  .sheet-contact {
+    padding: 88px 22px var(--pad-b);
+  }
+
+  .titleblock {
+    display: none;
+  }
+
+  .sheetmap {
+    top: 0;
+    right: 0;
+    left: 0;
+    padding: 14px 20px 14px;
+    border-radius: 0;
+    background: linear-gradient(to bottom, var(--color-paper) 82%, rgb(242 234 218 / 0));
+    justify-content: space-between;
+  }
+
+  .sheetmap-grid {
+    grid-template-columns: repeat(3, 18px);
+    grid-template-rows: repeat(3, 18px);
+    gap: 5px;
+  }
+
+  .sheetmap-name {
+    min-width: 0;
+    font-size: 0.72rem;
+  }
+
+  .table-btn kbd {
+    display: none;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .pinboard {
+    order: -1;
+    justify-self: start;
+    margin: 0 0 40px 8px;
+  }
+
+  .hero-polaroid {
+    --w: 150px;
+  }
+
   .compass .arrow-label {
     font-size: 1.3rem;
   }
 
-  .compass .arrow-left .arrow-label {
-    max-width: none;
-  }
-
-  /* Elsewhere, the single "Start" arrow sits in the flow of the sheet. */
-  .sheet > .arrow {
+  .sheet-projects > .arrow-left,
+  .sheet-experience > .arrow-right {
+    order: 0;
     position: static;
     align-self: center;
-    margin-top: 36px;
+    margin: 36px 0 0;
     translate: none;
-  }
-
-  .sheet-contact > .arrow {
-    margin: 0 0 24px;
   }
 
   .parts-row {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  .modal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .bench-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-badge {
+    font-size: 3.4rem;
+    padding: 14px 24px;
   }
 }
 
@@ -1243,6 +2085,8 @@ a:hover {
   }
 }
 
+/* ---------- Reduced motion ---------- */
+
 @media (prefers-reduced-motion: reduce) {
   .js .flow .fw {
     clip-path: none;
@@ -1254,7 +2098,104 @@ a:hover {
     animation: none;
   }
 
-  .world.is-moving {
-    transition: opacity 0.8s ease;
+  .js .reveal,
+  .js .resume {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js .resume {
+    transform: rotate(6deg);
+  }
+
+  .js .polaroid {
+    opacity: 1;
+    transform: rotate(var(--rot, -4deg));
+    transition: none;
+  }
+
+  .world,
+  .world.is-moving,
+  .viewport.is-overview .world,
+  .arrow .scribble,
+  .polaroid,
+  .resume-sheet {
+    transition: none;
+  }
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .viewport {
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  .world {
+    position: static !important;
+    display: block !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background: none !important;
+  }
+
+  .sheet {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 24px 0 !important;
+    page-break-inside: avoid;
+  }
+
+  .js .flow .fw {
+    clip-path: none !important;
+  }
+
+  .js .write:not(.is-done) .wr {
+    color: inherit !important;
+  }
+
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .js .polaroid {
+    opacity: 1 !important;
+    transform: rotate(var(--rot, -4deg)) !important;
+  }
+
+  .js .resume {
+    opacity: 1 !important;
+    transform: rotate(6deg) !important;
+  }
+
+  .frame,
+  .titleblock,
+  .sheetmap,
+  .compass,
+  .sheet > .arrow,
+  .more-cue-wrap,
+  .overview-hit,
+  .scratchpad,
+  .project-zoom-cue,
+  .project-notes-btn,
+  .copy-btn,
+  .nav-hint {
+    display: none !important;
+  }
+
+  a {
+    text-decoration: none;
   }
 }
